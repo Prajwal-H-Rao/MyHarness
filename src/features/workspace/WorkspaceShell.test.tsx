@@ -27,11 +27,15 @@ describe("WorkspaceShell", () => {
       screen.getByRole("heading", { name: "Development preview" }),
     ).toBeInTheDocument();
 
+    const themeTooltip = document.querySelector(".theme-toggle-tooltip");
+    expect(themeTooltip).toHaveClass("tooltip-bottom");
+
     await user.click(screen.getByRole("button", { name: "Toggle color theme" }));
     expect(screen.getByRole("main")).toHaveAttribute(
       "data-theme",
       "me-wi-dark",
     );
+    expect(themeTooltip).toHaveAttribute("data-tip", "Switch to light mode");
   });
 
   it("opens the Google Workspace connector surface", async () => {

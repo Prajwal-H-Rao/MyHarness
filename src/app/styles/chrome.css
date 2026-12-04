@@ -124,6 +124,14 @@
   cursor: pointer;
 }
 
+.theme-toggle-tooltip[data-tip]::before {
+  inset: var(--tt-off) auto auto 50%;
+}
+
+.theme-toggle-tooltip::after {
+  inset: var(--tt-tail) auto auto 50%;
+}
+
 .top-action:hover,
 .activity-item:hover {
   background: var(--raised);

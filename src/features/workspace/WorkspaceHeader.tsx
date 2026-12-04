@@ -58,6 +58,8 @@ export function WorkspaceHeader({
           content={
             theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
           }
+          className="theme-toggle-tooltip"
+          position="bottom"
         >
           <Button
             aria-label="Toggle color theme"

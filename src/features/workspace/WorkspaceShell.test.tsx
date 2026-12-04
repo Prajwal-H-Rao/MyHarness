@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { WorkspaceShell } from "./WorkspaceShell";
 
@@ -38,5 +38,26 @@ describe("WorkspaceShell", () => {
     expect(
       screen.getByText(/Connect a backend runtime to execute agents/),
     ).toBeInTheDocument();
+  });
+
+  it("switches between dedicated tablet workspace views", async () => {
+    const user = userEvent.setup();
+    render(<WorkspaceShell />);
+
+    const navigation = screen.getByRole("navigation", {
+      name: "Tablet workspace views",
+    });
+
+    await user.click(within(navigation).getByRole("tab", { name: "Files & tools" }));
+    expect(document.querySelector(".workspace-grid")).toHaveAttribute(
+      "data-tablet-view",
+      "tools",
+    );
+
+    await user.click(within(navigation).getByRole("tab", { name: "Agents" }));
+    expect(document.querySelector(".workspace-grid")).toHaveAttribute(
+      "data-tablet-view",
+      "agents",
+    );
   });
 });

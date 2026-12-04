@@ -1,3 +1,7 @@
+.tablet-navigation {
+  display: none;
+}
+
 @media (max-width: 1180px) {
   .workspace-grid {
     grid-template-columns: 48px 225px minmax(340px, 1fr) 270px;
@@ -6,11 +10,66 @@
 
 @media (max-width: 980px) {
   .workspace-grid {
-    grid-template-columns: 46px 220px minmax(320px, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 42px minmax(0, 1fr);
   }
 
+  .tablet-navigation {
+    display: flex;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-width: 0;
+    align-items: center;
+    padding: 3px 8px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+  }
+
+  .tablet-navigation .me-wi-tabs {
+    display: flex;
+    width: 100%;
+  }
+
+  .tablet-navigation .tab {
+    min-width: 0;
+    min-height: 34px;
+    flex: 1;
+    padding: 0 6px;
+  }
+
+  .activity-rail,
+  .side-panel,
+  .editor-column,
   .agents-panel {
     display: none;
+  }
+
+  .workspace-grid[data-tablet-view="workspace"] .editor-column {
+    display: grid;
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .workspace-grid[data-tablet-view="tools"] {
+    grid-template-columns: 46px minmax(0, 1fr);
+  }
+
+  .workspace-grid[data-tablet-view="tools"] .activity-rail {
+    display: flex;
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .workspace-grid[data-tablet-view="tools"] .side-panel {
+    display: flex;
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .workspace-grid[data-tablet-view="agents"] .agents-panel {
+    display: flex;
+    grid-column: 1;
+    grid-row: 2;
   }
 }
 
@@ -34,14 +93,33 @@
 
   .workspace-grid {
     grid-template-columns: 42px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
 
-  .side-panel {
+  .tablet-navigation {
     display: none;
   }
 
-  .editor-column {
+  .workspace-grid[data-tablet-view] {
+    grid-template-columns: 42px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .workspace-grid[data-tablet-view] .activity-rail {
+    display: flex;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .workspace-grid[data-tablet-view] .side-panel,
+  .workspace-grid[data-tablet-view] .agents-panel {
+    display: none;
+  }
+
+  .workspace-grid[data-tablet-view] .editor-column {
+    display: grid;
     grid-column: 2;
+    grid-row: 1;
     grid-template-rows: minmax(180px, 1fr) 190px 24px;
   }
 

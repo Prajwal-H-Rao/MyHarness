@@ -10,6 +10,7 @@ Jest overwrites `test-report.html` after every run, and GitHub Actions publishes
 - Terminal session tabs as a UI foundation for future tmux-style views.
 - GitHub navigation limited to a sample repository tree, with local/remote branch indicators and a branch selector.
 - Responsive workbench layout and MUI icons.
+- Tablet screens use separate Workspace, Files & tools, and Agents views.
 
 ## Agents and tasks
 

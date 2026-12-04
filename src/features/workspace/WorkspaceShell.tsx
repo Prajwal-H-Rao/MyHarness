@@ -18,12 +18,14 @@ import { McpPanel } from "@/features/mcp/McpPanel";
 import { SearchPanel } from "@/features/search/SearchPanel";
 import { EditorPanel } from "@/features/editor/EditorPanel";
 import { ActivityRail } from "./ActivityRail";
+import { TabletNavigation } from "./TabletNavigation";
 import { WorkspaceHeader } from "./WorkspaceHeader";
 import type { TaskType } from "@/features/agents/types/agents";
 import { projectFiles } from "./data/project-files";
 import type {
   BottomTab,
   SidebarSection,
+  TabletWorkspaceView,
   ThemeMode,
   WorkspaceSurface,
 } from "./types/workspace";
@@ -40,6 +42,8 @@ export function WorkspaceShell() {
   const [theme, setTheme] = useState<ThemeMode>("dark");
   const [activeSection, setActiveSection] =
     useState<SidebarSection>("explorer");
+  const [tabletView, setTabletView] =
+    useState<TabletWorkspaceView>("workspace");
   const [activeSurface, setActiveSurface] = useState<WorkspaceSurface>("code");
   const [activeFile, setActiveFile] = useState("/src/app/page.tsx");
   const [bottomTab, setBottomTab] = useState<BottomTab>("terminal");
@@ -84,6 +88,7 @@ export function WorkspaceShell() {
     );
     setRunCount((count) => count + 1);
     setBottomTab("runs");
+    setTabletView("workspace");
   }
 
   function renderSidebar() {
@@ -126,10 +131,17 @@ export function WorkspaceShell() {
         theme={theme}
       />
 
-      <div className="workspace-grid">
+      <div className="workspace-grid" data-tablet-view={tabletView}>
+        <TabletNavigation
+          activeView={tabletView}
+          onViewChange={setTabletView}
+        />
         <ActivityRail
           activeSection={activeSection}
-          onOpenTerminal={() => setBottomTab("terminal")}
+          onOpenTerminal={() => {
+            setBottomTab("terminal");
+            setTabletView("workspace");
+          }}
           onSectionChange={setActiveSection}
         />
 

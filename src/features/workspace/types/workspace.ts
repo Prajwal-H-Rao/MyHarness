@@ -7,7 +7,7 @@ export type SidebarSection =
   | "github"
   | "knowledge"
   | "mcp";
-export type WorkspaceSurface = "code" | "browser";
+export type WorkspaceSurface = "code" | "browser" | "google-workspace";
 export type TabletWorkspaceView = "workspace" | "tools" | "agents";
 export type BottomTab = "terminal" | "runs";
 export type WorkspaceFiles = Record<string, EditorFile>;
@@ -22,8 +22,10 @@ export interface WorkspaceHeaderProps {
 
 export interface ActivityRailProps {
   activeSection: SidebarSection;
+  activeSurface: WorkspaceSurface;
   onSectionChange: (section: SidebarSection) => void;
   onOpenTerminal: () => void;
+  onOpenGoogleWorkspace: () => void;
 }
 
 export interface TabletNavigationProps {

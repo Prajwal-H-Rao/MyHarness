@@ -17,6 +17,7 @@ import { KnowledgePanel } from "@/features/knowledge/KnowledgePanel";
 import { McpPanel } from "@/features/mcp/McpPanel";
 import { SearchPanel } from "@/features/search/SearchPanel";
 import { EditorPanel } from "@/features/editor/EditorPanel";
+import { GoogleWorkspacePanel } from "@/features/connectors/GoogleWorkspacePanel";
 import { ActivityRail } from "./ActivityRail";
 import { TabletNavigation } from "./TabletNavigation";
 import { WorkspaceHeader } from "./WorkspaceHeader";
@@ -139,9 +140,14 @@ export function WorkspaceShell() {
           onViewChange={setTabletView}
         />
         <ActivityRail
+          activeSurface={activeSurface}
           activeSection={activeSection}
           onOpenTerminal={() => {
             setBottomTab("terminal");
+            setTabletView("workspace");
+          }}
+          onOpenGoogleWorkspace={() => {
+            setActiveSurface("google-workspace");
             setTabletView("workspace");
           }}
           onSectionChange={setActiveSection}
@@ -152,11 +158,15 @@ export function WorkspaceShell() {
         </section>
 
         <section aria-label="Editor and terminal" className="editor-column">
-          {activeSurface === "code" ? (
-            <EditorPanel activeFile={activeFile} file={file} theme={theme} />
-          ) : (
-            <BrowserPanel />
-          )}
+          <div className="editor-surface-frame">
+            {activeSurface === "code" && (
+              <EditorPanel activeFile={activeFile} file={file} theme={theme} />
+            )}
+            {activeSurface === "browser" && <BrowserPanel />}
+            <div hidden={activeSurface !== "google-workspace"}>
+              <GoogleWorkspacePanel />
+            </div>
+          </div>
           <section aria-label="Terminal and run history" className="terminal-panel">
             <div className="terminal-title">
               <div className="terminal-tabs">
@@ -223,10 +233,16 @@ export function WorkspaceShell() {
               <span>
                 {activeSurface === "code"
                   ? "TypeScript JSX"
-                  : "Browser runtime offline"}
+                  : activeSurface === "browser"
+                    ? "Browser runtime offline"
+                    : "Google Workspace UI preview"}
               </span>
-              <span>UTF-8</span>
-              <span>Ln 1, Col 1</span>
+              {activeSurface === "code" && (
+                <>
+                  <span>UTF-8</span>
+                  <span>Ln 1, Col 1</span>
+                </>
+              )}
             </div>
           </footer>
         </section>

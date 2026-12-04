@@ -30,6 +30,29 @@ describe("WorkspaceShell", () => {
     );
   });
 
+  it("opens the Google Workspace connector surface", async () => {
+    const user = userEvent.setup();
+    render(<WorkspaceShell />);
+
+    await user.click(screen.getByRole("tab", { name: "Google Workspace" }));
+
+    expect(
+      screen.getByRole("heading", { name: "Google Workspace" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Google Workspace UI preview")).toBeInTheDocument();
+  });
+
+  it("opens Google Workspace from the activity rail", async () => {
+    const user = userEvent.setup();
+    render(<WorkspaceShell />);
+
+    await user.click(screen.getByRole("button", { name: "Google Workspace" }));
+
+    expect(
+      screen.getByRole("heading", { name: "Google Workspace" }),
+    ).toBeInTheDocument();
+  });
+
   it("queues a run and labels it as waiting for a runtime", async () => {
     const user = userEvent.setup();
     render(<WorkspaceShell />);

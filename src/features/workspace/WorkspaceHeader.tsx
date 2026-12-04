@@ -45,6 +45,7 @@ export function WorkspaceHeader({
           items={[
             { label: "Code", value: "code" },
             { label: "Browser", value: "browser" },
+            { label: "Google Workspace", value: "google-workspace" },
           ]}
           onChange={(value) => onSurfaceChange(value as WorkspaceHeaderProps["activeSurface"])}
           size="s"

@@ -33,9 +33,19 @@ Jest overwrites `test-report.html` after every run, and GitHub Actions publishes
 ## Documents, context, and memory
 
 - Select multiple reference documents and show their names in the current page session.
+- Google Workspace connector exposes local agent-edit preferences for Docs and Sheets; it does not provide manual document or spreadsheet editors.
+- Connector documentation covers the Drive Picker, Docs API, Sheets API, and recommended per-file `drive.file` authorization scope.
 - Vector database settings for Qdrant, Pinecone, Weaviate, and pgvector.
 - Behavior-recording preference toggle.
-- Document processing, embedding, memory retrieval, and persistence require a backend.
+- Google sign-in, Drive selection, agent access, document/sheet edits, document processing, embeddings, memory retrieval, and persistence require a backend.
+
+### Google Workspace API notes
+
+- Use the [Google Drive Picker](https://developers.google.com/workspace/drive/picker/guides/overview) to let users select specific files for future agent tasks instead of requesting broad Drive access.
+- The [Docs API](https://developers.google.com/workspace/docs/api/how-tos/overview) lets an agent edit document structure through methods such as [`documents.batchUpdate`](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate).
+- The [Sheets API](https://developers.google.com/workspace/sheets/api/guides/concepts) lets an agent read or write spreadsheet ranges through methods such as [`spreadsheets.values.batchUpdate`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchUpdate).
+- Both APIs document [`drive.file`](https://developers.google.com/workspace/docs/api/auth) as a recommended, per-file scope. OAuth consent, Google Cloud project setup, and file operations are not implemented in this UI-only repository.
+- This connector preview does not include manual editors, file selection, `.xlsx` import/export, formula calculation, OAuth, or API calls.
 
 ## MCP
 

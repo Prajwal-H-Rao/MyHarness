@@ -1,6 +1,7 @@
 "use client";
 
 import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import FolderOpenOutlinedIcon from "@mui/icons-material/FolderOpenOutlined";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
@@ -26,8 +27,10 @@ const sections: {
 
 export function ActivityRail({
   activeSection,
+  activeSurface,
   onSectionChange,
   onOpenTerminal,
+  onOpenGoogleWorkspace,
 }: ActivityRailProps) {
   return (
     <nav aria-label="Workspace sections" className="activity-rail">
@@ -44,6 +47,17 @@ export function ActivityRail({
           </button>
         </Tooltip>
       ))}
+      <Tooltip content="Google Workspace">
+        <button
+          aria-label="Google Workspace"
+          aria-pressed={activeSurface === "google-workspace"}
+          className="activity-item"
+          onClick={onOpenGoogleWorkspace}
+          type="button"
+        >
+          <DescriptionOutlinedIcon />
+        </button>
+      </Tooltip>
       <span className="activity-spacer" />
       <Tooltip content="Terminal">
         <button

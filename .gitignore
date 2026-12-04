@@ -1,10 +1,14 @@
 node_modules/
 .next/
 out/
+dist/
 coverage/
 test-report.html
+*.tsbuildinfo
 .env*
 !.env.example
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
+# Auth server persistence.
+apps/auth-server/data/

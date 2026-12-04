@@ -1,17 +1,19 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# MyHarness monorepo
 
-## This is NOT the Next.js you know
+This repo is a monorepo. One git repo. No commits; the user commits.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+npm workspace under `apps/harness`. Go modules under `apps/auth-server` and `apps/llm-server`. Go workspace `go.work`.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+## Packages
 
-<!-- END:nextjs-agent-rules -->
+- `apps/harness` (`@myharness/harness`) — Next.js workbench. Its own `AGENTS.md` adds Next.js rules.
+- `apps/auth-server` — Go. `github.com/Prajwal-H-Rao/MyHarness/apps/auth-server`. Token signing, registration, authorization. Standard library only.
+- `apps/llm-server` — Go. `github.com/Prajwal-H-Rao/MyHarness/apps/llm-server`. LLM API calls, context handling, context connectors, local LLM connector. Standard library only. All LLM and context calls go through the auth server.
 
-<!-- BEGIN:nextjs-agent-upgrade -->
+## Checks
 
-## Next.js upgrade reminders
+Run from the repo root. `npm run test:ci`, `npm run typecheck`, `npm run build`. Each runs the npm workspace and Go modules. Go targets `test:go`, `typecheck:go`, `build:go`.
 
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+## Guidelines
 
-<!-- END:nextjs-agent-upgrade -->
+Read `.github/copilot-instructions.md`, `Antislop.md`, and relevant `.github/skills/`. Keep source files under 300 lines. Add docs and tests. STE100 language. Keep changes inside the package that owns them. No commits.

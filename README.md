@@ -1,36 +1,57 @@
 # MyHarness
 
-MyHarness is a UI-only Next.js workbench for coding and broader agent-led tasks. The repository has no selected backend: providers, repositories, OAuth, terminals, connectors, and agent runs are not connected services. Interactive previews use local browser state and sample data.
+MyHarness is a monorepo. One git repo. A mix of npm workspaces and Go modules. A Go workspace ties the Go modules together.
 
-## Planned feature set
+## Packages
 
-- **Coding workspace:** Monaco editor, file tree, file-name and in-file search, xterm terminal interface, and GitHub repository-tree navigation with branch selection.
-- **Multi-agent runs:** configurable agents, roles and per-agent provider/model selection, optional local model endpoint, `agent.md` instructions, task prompts, and an orchestrator preference for task type and complexity.
-- **Run views:** local run queue/history UI and terminal sessions intended to grow into tmux-style views.
-- **Browser and general tasks:** UI foundations for development previews, research, and job-application workflows. The address field does not navigate or submit pages.
-- **Documents and knowledge:** reference-document selection, agent instruction upload, Google Workspace connector preferences, vector database options, and an opt-in behavior-recording control. Agents are intended to work with Docs and Sheets through APIs rather than manual editors.
-- **Integrations:** MCP server configuration UI, Google Workspace connector UI, and a sample GitHub tree. No connector currently calls an external service.
-- **Public pages:** light landing page, login/signup forms, Google/GitHub OAuth entry points, and light-only auth pages.
-- **Responsive interface:** light/dark workbench themes, tablet-specific workspace views, and narrow-screen layouts.
+- `apps/harness` — `@myharness/harness`. The MyHarness workbench. A Next.js App Router UI for coding and agent-led tasks. npm workspace. See [apps/harness/features.md](apps/harness/features.md) for the feature inventory and [apps/harness/feature.md](apps/harness/feature.md) for backend capabilities each feature needs.
+- `apps/auth-server` — Go. `github.com/Prajwal-H-Rao/MyHarness/apps/auth-server`. A standalone auth server. Token signing (JWT HS256), registration, authorization. Go standard library only. See [apps/auth-server/README.md](apps/auth-server/README.md).
+- `apps/llm-server` — Go. `github.com/Prajwal-H-Rao/MyHarness/apps/llm-server`. A standalone LLM backend. All LLM-related API calls, context handling, context connector logic, and local LLM connector logic. Every LLM and context call goes through the auth server. Go standard library only. See [apps/llm-server/README.md](apps/llm-server/README.md).
 
-See [features.md](./features.md) for the UI feature inventory and [feature.md](./feature.md) for the backend service capabilities each feature will need.
+## Layout
 
-## Current limitations
+- `apps/` — packages.
+- Root `package.json` — npm workspace list and shared scripts.
+- `go.work` — Go workspace. Lists `apps/auth-server` and `apps/llm-server`.
+- `.github/` — CI workflows and agent guidance.
 
-This repository is a frontend prototype. It does not authenticate users, call model APIs, execute terminal commands, load a real repository, browse websites, upload/process documents, connect MCP servers, or persist run or memory data. Provider and endpoint fields are local UI state. The `/workspace` gate is a temporary browser-session mock, not authentication or a security boundary.
+## Requirements
+
+Node.js 20.9 or newer. Node 22 recommended. Go 1.26 or newer. Both must be installed for full checks.
 
 ## Run locally
 
-Requires Node.js 20.9 or newer.
-
 ```bash
 npm install
+```
+
+Run the harness app:
+
+```bash
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
+Run the auth server. Listens on `:4000`.
+
+```bash
+cd apps/auth-server && go run ./cmd/server
+```
+
+Check `GET http://localhost:4000/health`.
+
+Run the LLM server. Listens on `:4100`. Reads `AUTH_SERVER_URL`.
+
+```bash
+cd apps/llm-server && go run ./cmd/server
+```
+
+Check `GET http://localhost:4100/health`.
+
 ## Checks
+
+At the repo root:
 
 ```bash
 npm run test:ci
@@ -38,14 +59,8 @@ npm run typecheck
 npm run build
 ```
 
-GitHub Actions runs these checks on pushes and pull requests. Jest overwrites `test-report.html` on each run; CI uploads it as the `jest-html-report` artifact.
+`test:ci`, `typecheck`, and `build` run the npm workspace (`apps/harness`) and the Go modules (`apps/auth-server`, `apps/llm-server`). Go targets are `test:go`, `typecheck:go`, `build:go`.
 
-## Project structure
+## Status
 
-- `src/app/` — Next.js App Router routes, global styles, and design tokens.
-- `src/features/<feature>/` — isolated UI modules for agents, auth, browser, connectors, editor, explorer, GitHub, knowledge, MCP, search, terminal, and workspace.
-- `src/features/<feature>/types/` — feature-owned types where needed.
-- `src/app/styles/` — theme, feature, and responsive styles.
-- `.github/skills/` — project-specific agent guidance.
-
-The UI uses `@prajwalrao/me-wi` components, MUI icons, Monaco, and xterm.js. Backend and provider choices are intentionally open; see [feature.md](./feature.md) before planning integrations.
+The harness app is a UI prototype. Providers, repositories, terminals, connectors, and agent runs are not connected. Its auth pages are placeholders. The harness app is not wired to the auth server or LLM server yet. See [apps/harness/README.md](apps/harness/README.md). The auth server and LLM server are real, tested services. See [apps/auth-server/README.md](apps/auth-server/README.md) and [apps/llm-server/README.md](apps/llm-server/README.md).

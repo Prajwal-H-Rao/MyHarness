@@ -1,0 +1,86 @@
+// Command server starts the auth HTTP server.
+package main
+
+import (
+	"context"
+	"errors"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"strconv"
+	"syscall"
+	"time"
+
+	"github.com/Prajwal-H-Rao/MyHarness/apps/auth-server/internal/httpapi"
+	"github.com/Prajwal-H-Rao/MyHarness/apps/auth-server/internal/users"
+)
+
+func main() {
+	addr := listenAddr()
+	secret := os.Getenv("AUTH_JWT_SECRET")
+	nodeEnv := os.Getenv("NODE_ENV")
+	if secret == "" {
+		if nodeEnv == "production" {
+			log.Fatal("AUTH_JWT_SECRET must be set in production")
+		}
+		secret = "dev-only-insecure-secret-change-me"
+		log.Println("auth-server: using development JWT secret. Set AUTH_JWT_SECRET in production.")
+	}
+
+	ttl := time.Hour
+	if raw := os.Getenv("AUTH_TOKEN_TTL_SECONDS"); raw != "" {
+		if secs, err := strconv.Atoi(raw); err == nil && secs > 0 {
+			ttl = time.Duration(secs) * time.Second
+		}
+	}
+
+	store := users.NewStore(os.Getenv("AUTH_USER_STORE_PATH"))
+	if err := store.Load(); err != nil {
+		log.Fatalf("auth-server: load user store: %v", err)
+	}
+
+	handler := httpapi.NewServer(httpapi.Config{
+		Store:     store,
+		JWTSecret: secret,
+		TokenTTL:  ttl,
+		Issuer:    os.Getenv("AUTH_JWT_ISSUER"),
+		Audience:  os.Getenv("AUTH_JWT_AUDIENCE"),
+	})
+
+	srv := &http.Server{
+		Addr:              addr,
+		Handler:           handler,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	// Shut down on SIGINT/SIGTERM.
+	go func() {
+		sigCh := make(chan os.Signal, 1)
+		signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
+		<-sigCh
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = srv.Shutdown(ctx)
+	}()
+
+	log.Printf("auth-server listening on http://%s", addr)
+	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		log.Fatalf("auth-server: %v", err)
+	}
+}
+
+func listenAddr() string {
+	host := os.Getenv("AUTH_HOST")
+	if host == "" {
+		host = "0.0.0.0"
+	}
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = os.Getenv("AUTH_PORT")
+	}
+	if port == "" {
+		port = "4000"
+	}
+	return host + ":" + port
+}

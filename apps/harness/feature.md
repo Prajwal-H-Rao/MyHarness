@@ -1,17 +1,17 @@
 # Backend dependencies by feature
 
-MyHarness currently contains a frontend prototype only. No backend architecture or vendor has been selected. This document lists service capabilities needed to make the planned features real; the examples below are options, not implementation decisions.
+The harness package is a frontend prototype. An auth backend exists as `apps/auth-server`. An LLM backend exists as `apps/llm-server`. Other backends are not selected. This document lists service capabilities needed to make the planned features real; the examples below are options, not implementation decisions.
 
 ## Feature dependency map
 
 | Feature | UI foundation in this repository | Backend services needed |
 | --- | --- | --- |
-| Authentication and workspace access | Landing, login/signup forms, Google/GitHub OAuth buttons, temporary `/workspace` gate | Identity service for OAuth callbacks, state/CSRF validation, account linking, session lifecycle, and server-side authorization on every workspace/API request. Configure Google and GitHub OAuth applications. Replace the mock gate before storing user data. |
+| Authentication and workspace access | Landing, login/signup forms, Google/GitHub OAuth buttons, temporary `/workspace` gate | Identity service. `apps/auth-server` now provides token signing, registration, and authorization. Still needed: OAuth callbacks, state/CSRF validation, account linking, session lifecycle, and server-side authorization on every workspace/API request. Configure Google and GitHub OAuth applications. Replace the mock gate before storing user data. |
 | Repository tree and GitHub navigation | Sample repository tree, local/remote branch indicators, branch selector | GitHub App or OAuth integration; repository/branch/tree/blob APIs; permission checks; server-side token storage and refresh. The requested GitHub UI scope is repository-tree navigation. |
 | Editor, files, and search | Monaco editor, sample file contents, file tree, file-name and in-file search | Workspace filesystem or Git-backed workspace service; authorized file read/write/save and diff APIs; search/index service if searching large repositories. Persist changes and return explicit conflict/error states. |
 | Terminal and tmux-style sessions | xterm interface and terminal/session UI | Isolated workspace runtime, PTY service over WebSocket or equivalent streaming transport, process/session manager, output buffering, resource limits, command permissions, and cleanup. This must not run arbitrary commands in the web server process. |
 | Agents and task orchestration | Agent list, editable roles, instructions, task prompt/type, model selection, orchestrator preference, local run queue/history | Agent orchestration API, task scheduler/queue, execution workers, run-state persistence, streamed events, cancellation/retry handling, and per-workspace authorization. Complexity-based routing needs a policy/model-selection service. |
-| Model providers and local endpoints | Provider/model selectors, per-agent local toggle and endpoint field | Provider adapters, model catalog/capability metadata, server-side secret management, usage/limit handling, and endpoint health checks. Keep API keys off the browser. A local model endpoint must be reachable from the chosen runtime or through a controlled local connector. |
+| Model providers and local endpoints | Provider/model selectors, per-agent local toggle and endpoint field | Provider adapters, model catalog/capability metadata, server-side secret management, usage/limit handling, and endpoint health checks. Keep API keys off the browser. A local model endpoint must be reachable from the chosen runtime or through a controlled local connector. `apps/llm-server` now provides provider-neutral LLM API calls, context handling, context connectors, and local LLM connector logic, all through `apps/auth-server`. |
 | Agent instruction files | Per-agent `agent.md` selection held in page memory | Authenticated upload/storage, validation and size limits, access control, and persistence linked to the agent/workspace. |
 | Document upload and context | Reference-document and knowledge UI; local selection state | Upload API, object storage, malware/content validation, document parsing and text extraction, metadata/ACL storage, quotas, and lifecycle/deletion handling. Add indexing only for supported formats. |
 | Google Docs and Sheets | Google Workspace connector preferences; no manual document or spreadsheet editor | Google OAuth and consent, Drive Picker/Drive API for file selection, Docs API for document edits, and Sheets API for range reads/writes. Prefer the per-file `drive.file` scope where it satisfies the workflow. See [Drive Picker](https://developers.google.com/workspace/drive/picker/guides/overview), [Docs API](https://developers.google.com/workspace/docs/api/how-tos/overview), and [Sheets API](https://developers.google.com/workspace/sheets/api/guides/concepts). |
@@ -33,7 +33,7 @@ Several features depend on the same backend foundations:
 
 ## Integration order
 
-- **Foundation:** choose identity/session approach, workspace data model, API boundary, authorization, and secret storage.
+- **Foundation:** identity/session approach is started with `apps/auth-server`. Still choose workspace data model, API boundary, and secret storage.
 - **Coding runtime:** connect repository/workspace file operations, terminal sessions, model adapters, run orchestration, and streamed status.
 - **External tools:** add GitHub, Google Workspace, MCP, and browser integrations with least-privilege permissions and auditability.
 - **Long-term context:** add document processing, embeddings, vector retrieval, and opt-in behavior recording after access controls and retention policies are defined.

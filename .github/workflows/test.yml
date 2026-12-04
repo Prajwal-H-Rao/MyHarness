@@ -13,6 +13,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache: true
       - run: npm ci
       - run: npm run test:ci
       - run: npm run typecheck
@@ -21,6 +25,6 @@ jobs:
         if: always()
         with:
           name: jest-html-report
-          path: test-report.html
+          path: apps/harness/test-report.html
           if-no-files-found: warn
           retention-days: 30

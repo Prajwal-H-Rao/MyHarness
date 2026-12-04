@@ -1,6 +1,6 @@
 # Harness UI features
 
-This repository contains the front-end scaffold only. Backend-dependent actions are displayed as pending or local UI state; no service, browser automation, model call, upload, or database write is made.
+This package is the front-end scaffold. Backend-dependent actions are shown as pending or local UI state; no browser automation, model call, upload, or database write is made. Separate backends exist: `apps/auth-server` (Go auth) and `apps/llm-server` (Go LLM + context). This app is not wired to them.
 Jest overwrites `test-report.html` after every run, and GitHub Actions publishes that report as a workflow artifact.
 
 ## Workspace
@@ -17,9 +17,9 @@ Jest overwrites `test-report.html` after every run, and GitHub Actions publishes
 
 - The light-themed landing page at `/` uses a subtle animated background and links to login, signup, and the workspace preview.
 - Login and signup pages use light theme only and include email/password forms and Google/GitHub OAuth entry points with distinct, translucent provider styling.
-- Authentication and OAuth are UI-only placeholders; no credentials are submitted and no session or account is created.
+- Authentication and OAuth are UI-only placeholders; no credentials are submitted and no session or account is created. Real signing, registration, and authorization live in `apps/auth-server`.
 - `/workspace` shows a temporary browser-session gate before the workbench. This is not a security boundary.
-- TODO: Replace the mock workspace gate with server-enforced authentication and authorization before connecting real user data.
+- TODO: Replace the mock workspace gate with server-enforced authentication and authorization before connecting real user data. `apps/auth-server` can provide this.
 - The existing workbench is available at `/workspace` after mock access is granted.
 
 ## Agents and tasks
@@ -63,4 +63,4 @@ Jest overwrites `test-report.html` after every run, and GitHub Actions publishes
 
 ## Agent coding guidance
 
-Project-specific skills for concise implementation, UI design, and agentic interface patterns live in `.github/skills/`. Shared instructions are in `.github/copilot-instructions.md`.
+Project-specific skills for concise implementation, UI design, and agentic interface patterns live in `../../.github/skills/`. Shared instructions are in `../../.github/copilot-instructions.md`.

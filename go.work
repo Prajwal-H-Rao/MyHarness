@@ -1,0 +1,7 @@
+// Go workspace for monorepo backends. Single Go build across modules.
+go 1.26
+
+use (
+	./apps/auth-server
+	./apps/llm-server
+)

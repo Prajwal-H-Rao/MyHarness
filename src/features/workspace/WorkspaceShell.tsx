@@ -40,7 +40,7 @@ const TerminalPanel = dynamic(
 );
 
 export function WorkspaceShell() {
-  const [theme, setTheme] = useState<ThemeMode>("dark");
+  const [theme, setTheme] = useState<ThemeMode>("light");
   const [activeSection, setActiveSection] =
     useState<SidebarSection>("explorer");
   const [tabletView, setTabletView] =

@@ -1,5 +1,5 @@
-import { WorkspaceShell } from "@/features/workspace/WorkspaceShell";
+import { LandingPage } from "@/features/landing/LandingPage";
 
 export default function Home() {
-  return <WorkspaceShell />;
+  return <LandingPage />;
 }

@@ -16,6 +16,10 @@ describe("WorkspaceShell", () => {
     const user = userEvent.setup();
     render(<WorkspaceShell />);
 
+    expect(screen.getByRole("main")).toHaveAttribute(
+      "data-theme",
+      "me-wi-light",
+    );
     expect(screen.getByText("Model-agnostic workbench")).toBeInTheDocument();
 
     await user.click(screen.getByText("Browser"));
@@ -26,7 +30,7 @@ describe("WorkspaceShell", () => {
     await user.click(screen.getByRole("button", { name: "Toggle color theme" }));
     expect(screen.getByRole("main")).toHaveAttribute(
       "data-theme",
-      "me-wi-light",
+      "me-wi-dark",
     );
   });
 

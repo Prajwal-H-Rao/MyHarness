@@ -210,9 +210,7 @@ export function AgentPanel({
       <div className="agent-footer">
         <p>Provider settings are local until a runtime is connected.</p>
         <Button
-          className="agent-run-button"
-          color="var(--action)"
-          foreground="var(--action-ink)"
+          className="agent-run-button run-button"
           onClick={onStartRun}
           size="s"
           variant="solid"

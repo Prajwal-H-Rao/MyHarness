@@ -6,4 +6,8 @@
 @import "./styles/github.css";
 @import "./styles/integrations.css";
 @import "./styles/google-workspace.css";
+@import "./styles/public-pages.css";
+@import "./styles/landing.css";
+@import "./styles/landing-preview.css";
+@import "./styles/auth.css";
 @import "./styles/responsive.css";

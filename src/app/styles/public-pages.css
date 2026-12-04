@@ -1,0 +1,38 @@
+body:has(.landing-page),
+body:has(.auth-page),
+body:has(.mock-access-page) {
+  height: auto;
+  min-height: 100dvh;
+  overflow: auto;
+}
+
+.landing-page,
+.auth-page,
+.mock-access-page {
+  --color-primary: var(--accent);
+  --color-primary-content: var(--accent-ink);
+  min-height: 100dvh;
+  background: var(--workbench);
+  color: var(--text);
+}
+
+.harness-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.harness-brand .brand-mark {
+  width: 30px;
+  height: 30px;
+}
+
+.landing-page a:focus-visible,
+.auth-page a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

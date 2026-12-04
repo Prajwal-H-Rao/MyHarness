@@ -5,13 +5,22 @@ Jest overwrites `test-report.html` after every run, and GitHub Actions publishes
 
 ## Workspace
 
-- Next.js App Router shell with dark and light themes.
+- Light-by-default Next.js App Router shell with dark and light themes.
 - Monaco editor, xterm terminal, file explorer, file-name search, and in-file code search.
 - Terminal session tabs as a UI foundation for future tmux-style views.
 - GitHub navigation limited to a sample repository tree, with local/remote branch indicators and a branch selector.
 - Responsive workbench layout and MUI icons.
 - Tablet screens use separate Workspace, Files & tools, and Agents views.
-- A provider-neutral hub mark pairs warm neutral surfaces with green primary controls and orange run actions or warnings.
+- A provider-neutral hub mark pairs warm neutral surfaces with green primary controls; light-theme runs use green actions and dark-theme runs use orange actions.
+
+## Public and auth pages
+
+- The light-themed landing page at `/` uses a subtle animated background and links to login, signup, and the workspace preview.
+- Login and signup pages default to light theme and include email/password forms and Google/GitHub OAuth entry points with distinct, translucent provider styling in both themes.
+- Authentication and OAuth are UI-only placeholders; no credentials are submitted and no session or account is created.
+- `/workspace` shows a temporary browser-session gate before the workbench. This is not a security boundary.
+- TODO: Replace the mock workspace gate with server-enforced authentication and authorization before connecting real user data.
+- The existing workbench is available at `/workspace` after mock access is granted.
 
 ## Agents and tasks
 

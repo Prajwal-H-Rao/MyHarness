@@ -1,0 +1,273 @@
+.auth-page {
+  display: grid;
+  place-items: center;
+  padding: 28px 18px;
+}
+
+.auth-panel {
+  width: min(440px, 100%);
+  padding: 24px 28px 28px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+}
+
+.auth-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.auth-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-header .auth-back-link,
+.auth-switch a,
+.auth-workspace-link {
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.auth-header .auth-back-link:hover,
+.auth-switch a:hover,
+.auth-workspace-link:hover {
+  color: var(--accent);
+}
+
+.auth-back-link {
+  font-size: 13px !important;
+}
+
+.auth-content {
+  padding-top: 30px;
+}
+
+.auth-content h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.auth-intro {
+  margin: 8px 0 22px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.oauth-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.oauth-button.btn {
+  width: 100%;
+  min-height: 44px;
+  gap: 7px;
+  border: 1px solid;
+  color: var(--text);
+  font-size: 13px;
+}
+
+[data-theme="me-wi-dark"] .oauth-google.btn {
+  border-color: rgba(66, 133, 244, 0.46);
+  background: rgba(66, 133, 244, 0.14);
+}
+
+[data-theme="me-wi-dark"] .oauth-google.btn:hover {
+  background: rgba(66, 133, 244, 0.23);
+}
+
+[data-theme="me-wi-dark"] .oauth-github.btn {
+  border-color: rgba(240, 246, 252, 0.3);
+  background: rgba(240, 246, 252, 0.09);
+}
+
+[data-theme="me-wi-dark"] .oauth-github.btn:hover {
+  background: rgba(240, 246, 252, 0.16);
+}
+
+[data-theme="me-wi-light"] .oauth-google.btn {
+  border-color: rgba(66, 133, 244, 0.3);
+  background: rgba(66, 133, 244, 0.08);
+}
+
+[data-theme="me-wi-light"] .oauth-google.btn:hover {
+  background: rgba(66, 133, 244, 0.15);
+}
+
+[data-theme="me-wi-light"] .oauth-github.btn {
+  border-color: rgba(36, 41, 47, 0.22);
+  background: rgba(36, 41, 47, 0.05);
+}
+
+[data-theme="me-wi-light"] .oauth-github.btn:hover {
+  background: rgba(36, 41, 47, 0.1);
+}
+
+.oauth-google svg {
+  color: #4285f4;
+}
+
+[data-theme="me-wi-dark"] .oauth-github svg {
+  color: #f0f6fc;
+}
+
+[data-theme="me-wi-light"] .oauth-github svg {
+  color: #24292f;
+}
+
+.oauth-button svg {
+  font-size: 18px;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+  color: var(--quiet);
+  font-size: 12px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+  content: "";
+}
+
+.auth-form,
+.auth-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-form {
+  gap: 16px;
+}
+
+.auth-field {
+  gap: 7px;
+}
+
+.auth-field label {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.auth-input.input {
+  width: 100%;
+  min-height: 44px;
+  border-color: var(--line);
+  background: var(--workbench);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.auth-submit.btn {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 2px;
+}
+
+.auth-notice {
+  margin: 15px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--warning);
+  background: var(--warning-tint);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.auth-switch {
+  margin: 19px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.auth-switch a,
+.auth-workspace-link {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.auth-workspace-link {
+  display: block;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.mock-access-page {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.mock-access-panel {
+  display: flex;
+  width: min(440px, 100%);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+}
+
+.mock-access-panel h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: 24px;
+}
+
+.mock-access-panel p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.mock-access-panel .mock-access-button.btn {
+  min-height: 44px;
+}
+
+.mock-access-panel a {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.mock-access-error {
+  color: var(--danger) !important;
+}
+
+@media (max-width: 520px) {
+  .auth-panel {
+    padding: 20px 17px 23px;
+  }
+
+  .oauth-buttons {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-page * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

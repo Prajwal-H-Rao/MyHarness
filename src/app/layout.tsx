@@ -9,7 +9,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Harness | Agent workbench",
-  description: "A modular workspace for multi-agent coding runs.",
+  description: "A model-agnostic workbench for coding and agent-led tasks.",
 };
 
 export default function RootLayout({
@@ -18,7 +18,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="me-wi-dark">
+    <html lang="en" data-theme="me-wi-light">
       <body>{children}</body>
     </html>
   );

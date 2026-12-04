@@ -104,7 +104,9 @@ describe("AgentPanel", () => {
     await user.click(screen.getByRole("button", { name: "Add agent" }));
     expect(screen.getByText("New agent")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Start run" }));
+    const startRun = screen.getByRole("button", { name: "Start run" });
+    expect(startRun).toHaveClass("run-button");
+    await user.click(startRun);
     expect(screen.getAllByText("Queued")).toHaveLength(initialAgents.length + 1);
   });
 

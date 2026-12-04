@@ -29,8 +29,7 @@ describe("AuthPage", () => {
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
   });
 
-  it("switches the provider button theme between dark and light modes", async () => {
-    const user = userEvent.setup();
+  it("keeps provider buttons on the light auth theme", () => {
     render(<AuthPage mode="login" />);
 
     const page = screen.getByRole("main");
@@ -40,9 +39,8 @@ describe("AuthPage", () => {
     expect(page).toHaveAttribute("data-theme", "me-wi-light");
     expect(googleButton).toHaveClass("oauth-button", "oauth-google");
     expect(githubButton).toHaveClass("oauth-button", "oauth-github");
-    await user.click(screen.getByRole("button", { name: "Switch to dark mode" }));
-    expect(page).toHaveAttribute("data-theme", "me-wi-dark");
-    expect(googleButton).toHaveClass("oauth-google");
-    expect(githubButton).toHaveClass("oauth-github");
+    expect(
+      screen.queryByRole("button", { name: /Switch to .* mode/ }),
+    ).not.toBeInTheDocument();
   });
 });

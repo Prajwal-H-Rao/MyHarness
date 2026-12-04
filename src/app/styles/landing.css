@@ -57,7 +57,9 @@
   padding: 0 15px;
   border-radius: 5px;
   background: var(--accent);
-  color: var(--accent-ink);
+  color: #fff;
+  box-shadow: none;
+  text-shadow: none;
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -66,7 +68,7 @@
 .public-nav .public-nav-cta:hover,
 .landing-primary:hover {
   background: var(--accent-hover);
-  color: var(--accent-ink);
+  color: #fff;
 }
 
 .landing-hero {

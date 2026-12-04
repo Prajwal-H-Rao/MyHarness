@@ -16,7 +16,7 @@ Jest overwrites `test-report.html` after every run, and GitHub Actions publishes
 ## Public and auth pages
 
 - The light-themed landing page at `/` uses a subtle animated background and links to login, signup, and the workspace preview.
-- Login and signup pages default to light theme and include email/password forms and Google/GitHub OAuth entry points with distinct, translucent provider styling in both themes.
+- Login and signup pages use light theme only and include email/password forms and Google/GitHub OAuth entry points with distinct, translucent provider styling.
 - Authentication and OAuth are UI-only placeholders; no credentials are submitted and no session or account is created.
 - `/workspace` shows a temporary browser-session gate before the workbench. This is not a security boundary.
 - TODO: Replace the mock workspace gate with server-enforced authentication and authorization before connecting real user data.

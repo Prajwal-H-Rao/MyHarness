@@ -3,14 +3,11 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Button, Input } from "@prajwalrao/me-wi";
-import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
-import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import { HarnessBrand } from "@/features/brand/HarnessBrand";
 import { OAuthButtons } from "./OAuthButtons";
 import type {
   AuthMode,
   AuthPageProps,
-  AuthTheme,
   OAuthProvider,
 } from "./types/auth";
 
@@ -26,7 +23,6 @@ function providerName(provider: OAuthProvider) {
 export function AuthPage({ mode }: AuthPageProps) {
   const isSignup = mode === "signup";
   const [notice, setNotice] = useState("");
-  const [theme, setTheme] = useState<AuthTheme>("light");
 
   function submitCredentials(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,32 +40,11 @@ export function AuthPage({ mode }: AuthPageProps) {
   }
 
   return (
-    <main
-      className="auth-page"
-      data-theme={theme === "dark" ? "me-wi-dark" : "me-wi-light"}
-    >
+    <main className="auth-page" data-theme="me-wi-light">
       <section aria-labelledby="auth-title" className="auth-panel">
         <header className="auth-header">
           <HarnessBrand />
-          <div className="auth-header-actions">
-            <Link className="auth-back-link" href="/">Back to home</Link>
-            <Button
-              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-              className="auth-theme-toggle top-action"
-              onClick={() =>
-                setTheme((current) => (current === "dark" ? "light" : "dark"))
-              }
-              size="s"
-              type="button"
-              variant="ghost"
-            >
-              {theme === "dark" ? (
-                <LightModeOutlinedIcon />
-              ) : (
-                <DarkModeOutlinedIcon />
-              )}
-            </Button>
-          </div>
+          <Link className="auth-back-link" href="/">Back to home</Link>
         </header>
         <div className="auth-content">
           <h1 id="auth-title">{pageCopy[mode].title}</h1>

@@ -89,32 +89,33 @@ func (s *Store) Load() error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.users = make(map[string]*User, len(list))
+	seenEmails := make(map[string]bool, len(list))
 	for _, u := range list {
-		if u == nil { // Skip null entries.
+		if u == nil {
 			continue
 		}
 		u.Email = strings.ToLower(strings.TrimSpace(u.Email))
-		if u.ID == "" {
+		if u.ID == "" || u.PasswordHash == "" {
 			continue
 		}
-		if _, err := validateEmail(u.Email); err != nil { // Reject invalid email.
+		if _, err := validateEmail(u.Email); err != nil {
 			continue
 		}
-		if u.PasswordHash == "" { // Reject missing password hash.
+		if seenEmails[u.Email] { // Keep first duplicate email.
 			continue
 		}
 		if len(u.Roles) == 0 {
 			u.Roles = []string{auth.DefaultRole}
 		}
-		if _, exists := s.users[u.ID]; exists {
+		if _, exists := s.users[u.ID]; exists { // Keep first duplicate id.
 			continue
 		}
+		seenEmails[u.Email] = true
 		s.users[u.ID] = u
 	}
 	return nil
 }
 
-// Save writes users to disk atomically. No-op for in-memory store.
 func (s *Store) Save() error {
 	if s.filePath == "" {
 		return nil
@@ -248,7 +249,6 @@ func (s *Store) FindByID(id string) (*User, bool) {
 	return &cp, true
 }
 
-// FindByEmail returns a copy of the user.
 func (s *Store) FindByEmail(email string) (*User, bool) {
 	normalized := strings.ToLower(strings.TrimSpace(email))
 	s.mu.RLock()

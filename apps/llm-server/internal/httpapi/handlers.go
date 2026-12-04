@@ -91,7 +91,11 @@ func only(method string, h http.Handler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// GET also matches HEAD, matching net/http ServeMux.
 		if r.Method != method && !(method == http.MethodGet && r.Method == http.MethodHead) {
-			w.Header().Set("Allow", method)
+			allow := method
+			if method == http.MethodGet { // GET also matches HEAD.
+				allow = "GET, HEAD"
+			}
+			w.Header().Set("Allow", allow)
 			writeError(w, http.StatusMethodNotAllowed, "method_not_allowed", "method not allowed")
 			return
 		}

@@ -164,3 +164,34 @@ func TestWrongMethod405(t *testing.T) {
 		t.Fatalf("status = %d", rec.Code)
 	}
 }
+
+func TestJSON404And405(t *testing.T) {
+	h := newTestServer()
+	// 404 JSON
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/nope", nil))
+	if rec.Code != http.StatusNotFound || rec.Header().Get("Content-Type") != "application/json; charset=utf-8" {
+		t.Fatalf("404 status=%d ct=%s body=%s", rec.Code, rec.Header().Get("Content-Type"), rec.Body.String())
+	}
+	var e map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &e)
+	if e["error"].(map[string]any)["code"] != "not_found" {
+		t.Fatalf("404 body=%s", rec.Body.String())
+	}
+	// 405 JSON
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/auth/login", nil))
+	if rec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("405 status=%d", rec.Code)
+	}
+	_ = json.Unmarshal(rec.Body.Bytes(), &e)
+	if e["error"].(map[string]any)["code"] != "method_not_allowed" {
+		t.Fatalf("405 body=%s", rec.Body.String())
+	}
+	// GET + HEAD
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodHead, "/health", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("HEAD status=%d", rec.Code)
+	}
+}

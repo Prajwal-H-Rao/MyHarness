@@ -157,3 +157,67 @@ func (s *Store) listForTest() ([]string, error) {
 	}
 	return names, nil
 }
+
+func TestLoadLenientRoles(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "users.json")
+	// valid hash needed; register then craft a file
+	s := NewStore(path)
+	_, _ = s.Register(RegisterInput{Email: "base@example.com", Password: "password123"})
+	stored, _ := s.FindByEmail("base@example.com")
+	hash := stored.PasswordHash
+
+	cases := []string{
+		`[{"id":"1","email":"a@x.com","name":"a","createdAt":"2024-01-01T00:00:00Z","passwordHash":"` + hash + `","roles":"admin"}]`,
+		`[{"id":"1","email":"a@x.com","name":"a","createdAt":"2024-01-01T00:00:00Z","passwordHash":"` + hash + `","roles":[" Admin ",null,"","admin","superuser",123]}]`,
+		`[{"id":"1","email":"a@x.com","name":"a","createdAt":"2024-01-01T00:00:00Z","passwordHash":"` + hash + `","roles":123}]`,
+		`[{"id":"1","email":"a@x.com","name":"a","createdAt":"2024-01-01T00:00:00Z","passwordHash":"` + hash + `","roles":[null,""]}]`,
+	}
+	for _, content := range cases {
+		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		reloaded := NewStore(path)
+		if err := reloaded.Load(); err != nil {
+			t.Fatalf("Load failed for %s: %v", content, err)
+		}
+		u, ok := reloaded.FindByID("1")
+		if !ok {
+			t.Fatalf("user missing for %s", content)
+		}
+		// no empty or unknown roles
+		for _, r := range u.Roles {
+			if r == "" || (r != "user" && r != "admin") {
+				t.Fatalf("bad role %q in %v", r, u.Roles)
+			}
+		}
+	}
+}
+
+func TestLoadDedupEmail(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "users.json")
+	s := NewStore(path)
+	_, _ = s.Register(RegisterInput{Email: "dup@x.com", Password: "password123"})
+	stored, _ := s.FindByEmail("dup@x.com")
+	hash := stored.PasswordHash
+	content := `[
+		{"id":"1","email":"dup@x.com","name":"first","createdAt":"2024-01-01T00:00:00Z","passwordHash":"` + hash + `","roles":["user"]},
+		{"id":"2","email":"DUP@x.com","name":"second","createdAt":"2024-01-01T00:00:00Z","passwordHash":"` + hash + `","roles":["admin"]}
+	]`
+	_ = os.WriteFile(path, []byte(content), 0o600)
+	reloaded := NewStore(path)
+	if err := reloaded.Load(); err != nil {
+		t.Fatal(err)
+	}
+	u, ok := reloaded.FindByEmail("dup@x.com")
+	if !ok {
+		t.Fatal("not found")
+	}
+	if u.ID != "1" || u.Name != "first" {
+		t.Fatalf("first not kept: %+v", u)
+	}
+	if _, ok := reloaded.FindByID("2"); ok {
+		t.Fatal("duplicate email id 2 kept")
+	}
+}

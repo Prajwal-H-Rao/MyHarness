@@ -1,0 +1,84 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import { initialAgents } from "./data/agents";
+import { AgentPanel } from "./AgentPanel";
+import type { TaskType } from "./types/agents";
+
+function AgentPanelHarness() {
+  const [agents, setAgents] = useState(initialAgents);
+  const [orchestratorEnabled, setOrchestratorEnabled] = useState(true);
+  const [runCount, setRunCount] = useState(0);
+  const [taskType, setTaskType] = useState<TaskType>("Coding");
+
+  return (
+    <AgentPanel
+      agents={agents}
+      taskType={taskType}
+      onAddAgent={() =>
+        setAgents((current) => [
+          ...current,
+          {
+            id: "agent-new",
+            name: "New agent",
+            role: "Custom role",
+            initials: "NA",
+            provider: "Anthropic",
+            model: "Claude Sonnet",
+            status: "idle",
+          },
+        ])
+      }
+      onAgentUpdate={(id, updates) =>
+        setAgents((current) =>
+          current.map((agent) =>
+            agent.id === id ? { ...agent, ...updates } : agent,
+          ),
+        )
+      }
+      onOrchestratorChange={setOrchestratorEnabled}
+      onTaskTypeChange={setTaskType}
+      onStartRun={() => setRunCount((count) => count + 1)}
+      orchestratorEnabled={orchestratorEnabled}
+      runCount={runCount}
+    />
+  );
+}
+
+describe("AgentPanel", () => {
+  it("routes model selection to each agent when orchestration is disabled", async () => {
+    const user = userEvent.setup();
+    render(<AgentPanelHarness />);
+
+    await user.click(screen.getByRole("checkbox", { name: "Orchestrator" }));
+    const provider = screen.getByRole("combobox", { name: "Planner provider" });
+    expect(provider).toBeEnabled();
+    await user.selectOptions(provider, "OpenAI");
+
+    expect(screen.getByRole("combobox", { name: "Planner model" })).toHaveValue("GPT-4.1");
+  });
+
+  it("allows agent customization and queues a run without claiming execution", async () => {
+    const user = userEvent.setup();
+    render(<AgentPanelHarness />);
+
+    await user.click(screen.getByRole("button", { name: "Add agent" }));
+    expect(screen.getByText("New agent")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Start run" }));
+    expect(screen.getAllByText("Queued")).toHaveLength(initialAgents.length + 1);
+  });
+
+  it("supports non-coding task types", async () => {
+    const user = userEvent.setup();
+    render(<AgentPanelHarness />);
+
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Task type" }),
+      "Job application",
+    );
+    expect(screen.getByRole("combobox", { name: "Task type" })).toHaveValue(
+      "Job application",
+    );
+  });
+});

@@ -1,0 +1,236 @@
+.agents-panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.agent-heading {
+  min-height: 48px;
+  justify-content: space-between;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.agent-heading .heading-count {
+  color: var(--quiet);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.agent-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--workbench);
+}
+
+.control-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.orchestrator-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.orchestrator-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.orchestrator-copy strong {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.orchestrator-copy span {
+  color: var(--quiet);
+  font-size: 10px;
+}
+
+.provider-caption {
+  margin-top: 5px;
+  color: var(--quiet);
+  font-size: 10px;
+}
+
+.agent-tabs {
+  padding: 0 12px;
+}
+
+.agent-tabs .me-wi-tabs {
+  width: 100%;
+}
+
+.agent-list {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+  padding: 11px 12px;
+}
+
+.agent-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--workbench);
+}
+
+.agent-name {
+  gap: 8px;
+}
+
+.agent-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--mint);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.agent-id {
+  min-width: 0;
+  flex: 1;
+}
+
+.agent-id strong {
+  display: block;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-id span {
+  display: block;
+  margin-top: 2px;
+  color: var(--quiet);
+  font-size: 10px;
+}
+
+.agent-status {
+  gap: 5px;
+  color: var(--quiet);
+  font-size: 10px;
+}
+
+.agent-status.is-running {
+  color: var(--mint);
+}
+
+.agent-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.agent-provider.select {
+  width: 100%;
+  min-height: 30px;
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11px;
+}
+
+.agent-provider.input {
+  width: 100%;
+  min-height: 30px;
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11px;
+}
+
+.agent-task-prompt.textarea {
+  width: 100%;
+  min-height: 76px;
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.agent-instructions-input {
+  width: 100%;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.agent-instructions-input::file-selector-button {
+  min-height: 28px;
+  margin-right: 7px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.agent-instructions-status,
+.agent-instructions-error {
+  color: var(--quiet);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.agent-instructions-error {
+  color: var(--danger);
+}
+
+.agent-card .control-label:not(:first-child) {
+  margin-top: 2px;
+}
+
+.agent-footer {
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 12px;
+  border-top: 1px solid var(--line);
+}
+
+.agent-footer p {
+  max-width: 140px;
+  margin: 0;
+  color: var(--quiet);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.agent-run-button.btn {
+  min-height: 32px;
+  padding: 0 9px;
+  border-color: var(--line);
+  color: var(--text);
+  font-size: 11px;
+}

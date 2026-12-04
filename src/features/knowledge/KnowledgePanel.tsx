@@ -84,7 +84,10 @@ export function KnowledgePanel({
               aria-label="Vector database provider"
               className="connector-input"
               id="vector-provider"
-              onChange={(event) => setProvider(event.target.value as VectorProvider)}
+              onChange={(event) => {
+                setProvider(event.target.value as VectorProvider);
+                setSavedLocally(false);
+              }}
               options={vectorProviders.map((item) => ({ label: item, value: item }))}
               size="s"
               value={provider}
@@ -109,7 +112,10 @@ export function KnowledgePanel({
               aria-label="Vector database API key"
               className="connector-input"
               id="vector-credential"
-              onChange={(event) => setCredential(event.target.value)}
+              onChange={(event) => {
+                setCredential(event.target.value);
+                setSavedLocally(false);
+              }}
               placeholder="Not stored"
               size="s"
               type="password"

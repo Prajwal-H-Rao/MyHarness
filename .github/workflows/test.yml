@@ -17,3 +17,10 @@ jobs:
       - run: npm run test:ci
       - run: npm run typecheck
       - run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jest-html-report
+          path: test-report.html
+          if-no-files-found: warn
+          retention-days: 30

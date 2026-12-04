@@ -39,7 +39,7 @@ describe("KnowledgePanel", () => {
     await user.click(screen.getByRole("button", { name: "Save connector settings" }));
     expect(screen.getByText(/No database connection was made/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("checkbox", { name: "Behavior recording" }));
+    await user.click(screen.getByRole("switch", { name: "Behavior recording" }));
     expect(onRecordingChange).toHaveBeenCalledWith(true);
   });
 });

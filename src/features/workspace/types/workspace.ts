@@ -10,3 +10,17 @@ export type SidebarSection =
 export type WorkspaceSurface = "code" | "browser";
 export type BottomTab = "terminal" | "runs";
 export type WorkspaceFiles = Record<string, EditorFile>;
+
+export interface WorkspaceHeaderProps {
+  theme: ThemeMode;
+  activeSurface: WorkspaceSurface;
+  onThemeToggle: () => void;
+  onSurfaceChange: (surface: WorkspaceSurface) => void;
+  onStartRun: () => void;
+}
+
+export interface ActivityRailProps {
+  activeSection: SidebarSection;
+  onSectionChange: (section: SidebarSection) => void;
+  onOpenTerminal: () => void;
+}

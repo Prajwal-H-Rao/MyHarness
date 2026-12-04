@@ -1,0 +1,53 @@
+.github-note {
+  margin: 8px 7px 12px;
+  padding: 9px;
+  border-left: 2px solid var(--accent);
+  background: var(--workbench);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.github-branches {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0 7px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--workbench);
+}
+
+.github-branches > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.github-branches strong {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.github-branches .control-label {
+  margin-top: 4px;
+}
+
+.github-branch-select.select {
+  width: 100%;
+  min-height: 31px;
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11px;
+}
+
+.github-note strong {
+  color: var(--text);
+  font-weight: 500;
+}

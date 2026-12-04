@@ -2,6 +2,7 @@ node_modules/
 .next/
 out/
 coverage/
+test-report.html
 .env*
 !.env.example
 npm-debug.log*

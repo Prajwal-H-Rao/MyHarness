@@ -1,0 +1,244 @@
+.editor-column {
+  display: grid;
+  grid-template-rows: minmax(180px, 1fr) 236px 24px;
+  min-width: 0;
+  min-height: 0;
+  background: var(--editor-bg);
+}
+
+.editor-workspace {
+  display: grid;
+  grid-template-rows: 40px 30px minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.browser-workspace {
+  display: grid;
+  grid-template-rows: 48px minmax(0, 1fr);
+  min-height: 0;
+  background: var(--editor-bg);
+}
+
+.browser-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.browser-modes .tab {
+  font-size: 11px;
+}
+
+.browser-address {
+  display: flex;
+  width: min(440px, 55%);
+  gap: 6px;
+}
+
+.browser-address-input.input {
+  width: 100%;
+  min-height: 30px;
+  border-color: var(--line);
+  background: var(--workbench);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.browser-go.btn {
+  min-height: 30px;
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.browser-canvas {
+  display: grid;
+  min-height: 0;
+  place-items: center;
+  padding: 24px;
+  background: var(--workbench);
+}
+
+.browser-empty-state {
+  display: flex;
+  width: min(430px, 100%);
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.browser-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--accent);
+}
+
+.browser-icon svg {
+  font-size: 24px;
+}
+
+.browser-empty-state h2 {
+  margin: 15px 0 6px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.browser-empty-state p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.browser-empty-state .browser-request {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.browser-request strong {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+
+.runtime-notice {
+  margin-top: 20px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--quiet);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.breadcrumbs {
+  min-width: 0;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.breadcrumbs span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.breadcrumbs svg {
+  flex: 0 0 auto;
+  font-size: 14px;
+  color: var(--quiet);
+}
+
+.toolbar-group {
+  gap: 3px;
+}
+
+.editor-tabs {
+  min-height: 30px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.editor-tab {
+  height: 30px;
+  max-width: 240px;
+  gap: 7px;
+  padding: 0 11px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--accent);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.editor-tab svg {
+  font-size: 14px;
+  color: var(--mint);
+}
+
+.editor-surface {
+  min-height: 0;
+  overflow: hidden;
+  background: var(--editor-bg);
+}
+
+.editor-loading {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.terminal-panel {
+  display: grid;
+  grid-template-rows: 38px minmax(0, 1fr);
+  min-height: 0;
+  border-top: 1px solid var(--line);
+  background: var(--terminal-bg);
+}
+
+.terminal-title {
+  justify-content: space-between;
+  padding: 0 13px;
+  border-bottom: 1px solid var(--line);
+}
+
+.terminal-tabs .me-wi-tabs {
+  min-height: 34px;
+}
+
+.terminal-tabs .tab {
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.terminal-area {
+  min-height: 0;
+  padding: 10px 12px 0;
+  overflow: hidden;
+}
+
+.terminal-view {
+  width: 100%;
+  height: 100%;
+}
+
+.statusbar {
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 10px;
+  background: var(--raised);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.status-items {
+  gap: 13px;
+}
+
+.statusbar svg {
+  font-size: 13px;
+}

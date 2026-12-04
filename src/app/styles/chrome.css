@@ -1,0 +1,181 @@
+.workbench {
+  display: grid;
+  grid-template-rows: 54px minmax(0, 1fr);
+  height: 100dvh;
+  min-width: 360px;
+  background: var(--workbench);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.brand,
+.topbar-left,
+.topbar-right,
+.repo-context,
+.top-action,
+.toolbar-group,
+.breadcrumbs,
+.panel-heading,
+.panel-heading-actions,
+.agent-heading,
+.agent-name,
+.agent-status,
+.terminal-title,
+.statusbar,
+.status-items,
+.file-row,
+.activity-rail,
+.activity-item,
+.run-button,
+.editor-tabs,
+.editor-tab,
+.workspace-title,
+.agent-footer {
+  display: flex;
+  align-items: center;
+}
+
+.topbar-left,
+.topbar-right {
+  min-width: 0;
+  gap: 18px;
+}
+
+.surface-switch {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.surface-switch .me-wi-tabs {
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--workbench);
+}
+
+.surface-switch .tab {
+  min-height: 28px;
+  padding: 0 11px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.surface-switch .tab[aria-selected="true"] {
+  color: var(--text);
+}
+
+.brand {
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.brand-mark {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--accent);
+  color: #201813;
+}
+
+.brand-mark svg {
+  font-size: 18px;
+}
+
+.repo-context {
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.repo-context strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.top-action {
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.top-action:hover,
+.activity-item:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.top-action svg {
+  font-size: 19px;
+}
+
+.run-button.btn {
+  min-height: 34px;
+  padding: 0 12px;
+  gap: 7px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #201813;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.run-button.btn:hover {
+  background: color-mix(in srgb, var(--accent), white 9%);
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 48px 260px minmax(340px, 1fr) 304px;
+  min-height: 0;
+}
+
+.activity-rail {
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 6px;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.activity-item {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--quiet);
+  cursor: pointer;
+}
+
+.activity-item svg {
+  font-size: 20px;
+}
+
+.activity-item[aria-pressed="true"] {
+  background: var(--raised);
+  color: var(--accent);
+}
+
+.activity-spacer {
+  flex: 1;
+}

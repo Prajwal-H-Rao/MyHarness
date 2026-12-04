@@ -1,0 +1,66 @@
+:root {
+  color-scheme: dark;
+  --workbench: #1b2220;
+  --panel: #222b28;
+  --raised: #293330;
+  --line: #36413d;
+  --text: #e4e9e5;
+  --muted: #9aa8a1;
+  --quiet: #718078;
+  --accent: #d48a63;
+  --accent-soft: #47372e;
+  --mint: #a4c6b5;
+  --danger: #e18b82;
+  --editor-bg: #1b2220;
+  --terminal-bg: #18201d;
+  --font-sans: "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  font-family: var(--font-sans);
+}
+
+[data-theme="me-wi-light"] {
+  color-scheme: light;
+  --workbench: #f0f2ef;
+  --panel: #fafbf9;
+  --raised: #e8ece8;
+  --line: #d7ded9;
+  --text: #202a25;
+  --muted: #5f6e65;
+  --quiet: #78867e;
+  --accent: #a9522d;
+  --accent-soft: #f2e4dc;
+  --mint: #35735a;
+  --danger: #a64239;
+  --editor-bg: #fbfcfa;
+  --terminal-bg: #f3f5f2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--workbench);
+  color: var(--text);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

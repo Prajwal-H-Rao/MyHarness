@@ -11,16 +11,20 @@ export interface HarnessAgent {
   provider: AgentProvider;
   model: string;
   status: AgentStatus;
+  instructionsFile?: string;
+  instructions?: string;
 }
 
 export interface AgentPanelProps {
   agents: HarnessAgent[];
   taskType: TaskType;
+  taskPrompt: string;
   orchestratorEnabled: boolean;
   runCount: number;
   onAgentUpdate: (id: string, updates: Partial<HarnessAgent>) => void;
   onAddAgent: () => void;
   onOrchestratorChange: (enabled: boolean) => void;
   onTaskTypeChange: (taskType: TaskType) => void;
+  onTaskPromptChange: (taskPrompt: string) => void;
   onStartRun: () => void;
 }

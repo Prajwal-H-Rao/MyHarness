@@ -16,7 +16,7 @@ describe("SearchPanel", () => {
     const codeSearch = screen.getByRole("searchbox", { name: "Search code" });
     fireEvent.change(codeSearch, { target: { value: "WorkspaceShell" } });
     await user.click(
-      screen.getByRole("button", { name: /page\.tsx.*WorkspaceShell/ }),
+      screen.getAllByRole("button", { name: /page\.tsx.*WorkspaceShell/ })[0],
     );
 
     expect(onSelectFile).toHaveBeenCalledWith("/src/app/page.tsx");

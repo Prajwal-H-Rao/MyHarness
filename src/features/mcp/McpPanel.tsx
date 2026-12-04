@@ -10,13 +10,18 @@ export function McpPanel() {
   const [servers, setServers] = useState<McpServer[]>([]);
   const [name, setName] = useState("");
   const [endpoint, setEndpoint] = useState("");
+  const [error, setError] = useState("");
 
   function saveServer(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const serverName = name.trim();
     const serverEndpoint = endpoint.trim();
-    if (!serverName || !serverEndpoint) return;
+    if (!serverName || !serverEndpoint) {
+      setError("Enter a server name and a valid endpoint.");
+      return;
+    }
 
+    setError("");
     setServers((current) => [
       ...current,
       {
@@ -93,6 +98,7 @@ export function McpPanel() {
             <AddRoundedIcon />
             Save server
           </Button>
+          {error && <p className="form-error" role="alert">{error}</p>}
         </form>
         <p className="knowledge-footnote">
           Server details stay in UI state. No connection or tool call is made.

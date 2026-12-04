@@ -10,11 +10,13 @@ function AgentPanelHarness() {
   const [orchestratorEnabled, setOrchestratorEnabled] = useState(true);
   const [runCount, setRunCount] = useState(0);
   const [taskType, setTaskType] = useState<TaskType>("Coding");
+  const [taskPrompt, setTaskPrompt] = useState("");
 
   return (
     <AgentPanel
       agents={agents}
       taskType={taskType}
+      taskPrompt={taskPrompt}
       onAddAgent={() =>
         setAgents((current) => [
           ...current,
@@ -38,7 +40,13 @@ function AgentPanelHarness() {
       }
       onOrchestratorChange={setOrchestratorEnabled}
       onTaskTypeChange={setTaskType}
-      onStartRun={() => setRunCount((count) => count + 1)}
+      onTaskPromptChange={setTaskPrompt}
+      onStartRun={() => {
+        setAgents((current) =>
+          current.map((agent) => ({ ...agent, status: "queued" })),
+        );
+        setRunCount((count) => count + 1);
+      }}
       orchestratorEnabled={orchestratorEnabled}
       runCount={runCount}
     />
@@ -50,7 +58,7 @@ describe("AgentPanel", () => {
     const user = userEvent.setup();
     render(<AgentPanelHarness />);
 
-    await user.click(screen.getByRole("checkbox", { name: "Orchestrator" }));
+    await user.click(screen.getByRole("switch", { name: "Orchestrator" }));
     const provider = screen.getByRole("combobox", { name: "Planner provider" });
     expect(provider).toBeEnabled();
     await user.selectOptions(provider, "OpenAI");
@@ -77,8 +85,29 @@ describe("AgentPanel", () => {
       screen.getByRole("combobox", { name: "Task type" }),
       "Job application",
     );
-    expect(screen.getByRole("combobox", { name: "Task type" })).toHaveValue(
-      "Job application",
+    expect(
+      screen.getByRole("combobox", { name: "Task type" }),
+    ).toHaveValue("Job application");
+  });
+
+  it("loads Markdown instructions for the selected agent only", async () => {
+    render(<AgentPanelHarness />);
+    const file = new File(["Review accessibility."], "agent.md", {
+      type: "text/markdown",
+    });
+    Object.defineProperty(file, "text", {
+      value: jest.fn().mockResolvedValue("Review accessibility."),
+    });
+
+    fireEvent.change(screen.getByLabelText("Planner agent.md"), {
+      target: { files: [file] },
+    });
+
+    expect(
+      await screen.findByText("agent.md loaded in this session"),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("No agent.md selected")).toHaveLength(
+      initialAgents.length - 1,
     );
   });
 });

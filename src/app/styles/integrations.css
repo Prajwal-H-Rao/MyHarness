@@ -1,0 +1,236 @@
+.knowledge-panel,
+.mcp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.knowledge-section {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--workbench);
+}
+
+.knowledge-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.knowledge-title strong {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.knowledge-title span {
+  color: var(--quiet);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.upload-button {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px dashed var(--line);
+  border-radius: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.upload-button:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.upload-button svg {
+  font-size: 16px;
+}
+
+.upload-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.document-list,
+.mcp-server-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.document-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.document-item svg {
+  flex: 0 0 auto;
+  font-size: 14px;
+  color: var(--mint);
+}
+
+.document-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.document-item small {
+  margin-left: auto;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+
+.knowledge-empty,
+.knowledge-footnote {
+  margin: 0;
+  color: var(--quiet);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.connector-form {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.connector-input.input,
+.connector-input.select {
+  width: 100%;
+  min-height: 31px;
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11px;
+}
+
+.control-label span {
+  color: var(--quiet);
+  font-weight: 400;
+}
+
+.connector-save.btn {
+  min-height: 31px;
+  border-color: var(--line);
+  color: var(--text);
+  font-size: 11px;
+}
+
+.recording-section {
+  gap: 8px;
+}
+
+.recording-section .knowledge-title {
+  max-width: 175px;
+}
+
+.mcp-panel > .knowledge-title {
+  padding: 5px 2px;
+}
+
+.mcp-server {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--workbench);
+}
+
+.mcp-server > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mcp-server strong {
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.mcp-server span {
+  overflow: hidden;
+  color: var(--quiet);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mcp-panel .knowledge-empty {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 8px;
+  border: 1px dashed var(--line);
+  border-radius: 5px;
+}
+
+.mcp-panel .knowledge-empty svg {
+  font-size: 16px;
+}
+
+.form-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 11px;
+}
+
+.search-mode-label {
+  color: var(--quiet);
+  font-size: 10px;
+}
+
+.search-panel .me-wi-tabs {
+  justify-content: flex-start;
+}
+
+.search-panel .tab {
+  font-size: 11px;
+}
+
+.run-history {
+  padding: 15px 5px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.run-history strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.run-count {
+  padding-left: 3px;
+  color: var(--accent);
+}
+
+.mobile-agent-toggle {
+  display: none;
+}

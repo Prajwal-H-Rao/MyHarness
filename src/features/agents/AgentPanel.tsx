@@ -1,9 +1,17 @@
 "use client";
 
-import { Avatar, Button, Input, Select, Tabs, Toggle } from "@prajwalrao/me-wi";
+import {
+  Avatar,
+  Button,
+  Input,
+  Select,
+  Tabs,
+  Textarea,
+  Toggle,
+} from "@prajwalrao/me-wi";
+import { useState } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
-import { useState } from "react";
 import type { AgentPanelProps, HarnessAgent } from "./types/agents";
 import type { AgentPanelTab } from "./types/agents";
 import { agentProviders, modelsByProvider, taskTypes } from "./data/agents";
@@ -11,19 +19,50 @@ import { agentProviders, modelsByProvider, taskTypes } from "./data/agents";
 export function AgentPanel({
   agents,
   taskType,
+  taskPrompt,
   orchestratorEnabled,
   runCount,
   onAgentUpdate,
   onAddAgent,
   onOrchestratorChange,
   onTaskTypeChange,
+  onTaskPromptChange,
   onStartRun,
 }: AgentPanelProps) {
   const [activeTab, setActiveTab] = useState<AgentPanelTab>("agents");
+  const [instructionErrors, setInstructionErrors] = useState<Record<string, string>>({});
   const providerOptions = agentProviders.map((provider) => ({
     label: provider,
     value: provider,
   }));
+
+  async function loadInstructions(agentId: string, file: File) {
+    if (!file.name.toLowerCase().endsWith(".md")) {
+      setInstructionErrors((current) => ({
+        ...current,
+        [agentId]: "Choose a Markdown file.",
+      }));
+      return;
+    }
+
+    try {
+      const instructions = await file.text();
+      onAgentUpdate(agentId, {
+        instructions,
+        instructionsFile: file.name,
+      });
+      setInstructionErrors((current) => {
+        const next = { ...current };
+        delete next[agentId];
+        return next;
+      });
+    } catch {
+      setInstructionErrors((current) => ({
+        ...current,
+        [agentId]: "Could not read this file. Choose it again to retry.",
+      }));
+    }
+  }
 
   return (
     <aside aria-label="Agent controls" className="agents-panel">
@@ -62,6 +101,18 @@ export function AgentPanel({
           size="s"
           value={taskType}
         />
+        <label className="control-label" htmlFor="task-prompt">
+          Task instructions
+        </label>
+        <Textarea
+          aria-label="Task instructions"
+          className="agent-task-prompt"
+          id="task-prompt"
+          onChange={(event) => onTaskPromptChange(event.target.value)}
+          placeholder="Describe the outcome you want..."
+          rows={3}
+          value={taskPrompt}
+        />
       </div>
       <div className="agent-tabs">
         <Tabs
@@ -69,7 +120,7 @@ export function AgentPanel({
             { label: "Agents", value: "agents" },
             { label: "Run history", value: "runs" },
           ]}
-          onChange={setActiveTab}
+          onChange={(value) => setActiveTab(value as AgentPanelTab)}
           size="s"
           tabsVariant="flat"
           value={activeTab}
@@ -144,6 +195,30 @@ export function AgentPanel({
                 size="s"
                 value={agent.role}
               />
+              <label className="control-label" htmlFor={`instructions-${agent.id}`}>
+                Agent instructions
+              </label>
+              <input
+                accept=".md,text/markdown"
+                aria-label={`${agent.name} agent.md`}
+                className="agent-instructions-input"
+                id={`instructions-${agent.id}`}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) void loadInstructions(agent.id, file);
+                }}
+                type="file"
+              />
+              <span
+                aria-live="polite"
+                className={instructionErrors[agent.id] ? "agent-instructions-error" : "agent-instructions-status"}
+              >
+                {instructionErrors[agent.id] ??
+                  (agent.instructionsFile
+                    ? `${agent.instructionsFile} loaded in this session`
+                    : "No agent.md selected")}
+              </span>
             </div>
           ))}
           <Button

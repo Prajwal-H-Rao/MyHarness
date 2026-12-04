@@ -2,17 +2,9 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { Badge, Button, Tabs, Tooltip } from "@prajwalrao/me-wi";
+import { Button } from "@prajwalrao/me-wi";
 import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
 import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
-import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
-import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
-import FolderOpenOutlinedIcon from "@mui/icons-material/FolderOpenOutlined";
-import GitHubIcon from "@mui/icons-material/GitHub";
-import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
-import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
-import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
-import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import TerminalRoundedIcon from "@mui/icons-material/TerminalRounded";
 import { AgentPanel } from "@/features/agents/AgentPanel";
 import { initialAgents, modelsByProvider } from "@/features/agents/data/agents";
@@ -25,6 +17,8 @@ import { KnowledgePanel } from "@/features/knowledge/KnowledgePanel";
 import { McpPanel } from "@/features/mcp/McpPanel";
 import { SearchPanel } from "@/features/search/SearchPanel";
 import { EditorPanel } from "@/features/editor/EditorPanel";
+import { ActivityRail } from "./ActivityRail";
+import { WorkspaceHeader } from "./WorkspaceHeader";
 import type { TaskType } from "@/features/agents/types/agents";
 import { projectFiles } from "./data/project-files";
 import type {
@@ -53,6 +47,7 @@ export function WorkspaceShell() {
   const [agents, setAgents] = useState(initialAgents);
   const [orchestratorEnabled, setOrchestratorEnabled] = useState(true);
   const [taskType, setTaskType] = useState<TaskType>("Coding");
+  const [taskPrompt, setTaskPrompt] = useState("");
   const [recordingEnabled, setRecordingEnabled] = useState(false);
 
   const file = projectFiles[activeFile] ?? {
@@ -121,129 +116,22 @@ export function WorkspaceShell() {
 
   return (
     <main className="workbench" data-theme={theme === "dark" ? "me-wi-dark" : "me-wi-light"}>
-      <header className="topbar">
-        <div className="topbar-left">
-          <div aria-label="Harness" className="brand">
-            <span className="brand-mark">
-              <AccountTreeOutlinedIcon aria-hidden="true" />
-            </span>
-            <span>Harness</span>
-          </div>
-          <div className="repo-context">
-            <GitHubIcon aria-hidden="true" fontSize="small" />
-            <strong>myharness</strong>
-            <span>/</span>
-            <span>main</span>
-            <Badge color="neutral" size="s" variant="soft">
-              UI preview
-            </Badge>
-          </div>
-        </div>
-        <div className="surface-switch">
-          <Tabs
-            items={[
-              { label: "Code", value: "code" },
-              { label: "Browser", value: "browser" },
-            ]}
-            onChange={(value) => setActiveSurface(value as WorkspaceSurface)}
-            size="s"
-            tabsVariant="flat"
-            value={activeSurface}
-          />
-        </div>
-        <div className="topbar-right">
-          <Tooltip content={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
-            <Button
-              aria-label="Toggle color theme"
-              className="top-action"
-              onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
-              size="s"
-              variant="ghost"
-            >
-              {theme === "dark" ? <LightModeOutlinedIcon /> : <DarkModeOutlinedIcon />}
-            </Button>
-          </Tooltip>
-          <Button
-            className="run-button"
-            onClick={startRun}
-            size="s"
-            variant="solid"
-          >
-            <PlayArrowRoundedIcon />
-            <span className="run-button-label">Start run</span>
-          </Button>
-        </div>
-      </header>
+      <WorkspaceHeader
+        activeSurface={activeSurface}
+        onStartRun={startRun}
+        onSurfaceChange={setActiveSurface}
+        onThemeToggle={() =>
+          setTheme((current) => (current === "dark" ? "light" : "dark"))
+        }
+        theme={theme}
+      />
 
       <div className="workspace-grid">
-        <nav aria-label="Workspace sections" className="activity-rail">
-          <Tooltip content="Explorer">
-            <button
-              aria-label="Explorer"
-              aria-pressed={activeSection === "explorer"}
-              className="activity-item"
-              onClick={() => setActiveSection("explorer")}
-              type="button"
-            >
-              <FolderOpenOutlinedIcon />
-            </button>
-          </Tooltip>
-          <Tooltip content="Search">
-            <button
-              aria-label="Search"
-              aria-pressed={activeSection === "search"}
-              className="activity-item"
-              onClick={() => setActiveSection("search")}
-              type="button"
-            >
-              <SearchRoundedIcon />
-            </button>
-          </Tooltip>
-          <Tooltip content="GitHub tree">
-            <button
-              aria-label="GitHub tree"
-              aria-pressed={activeSection === "github"}
-              className="activity-item"
-              onClick={() => setActiveSection("github")}
-              type="button"
-            >
-              <GitHubIcon />
-            </button>
-          </Tooltip>
-          <Tooltip content="Knowledge and memory">
-            <button
-              aria-label="Knowledge and memory"
-              aria-pressed={activeSection === "knowledge"}
-              className="activity-item"
-              onClick={() => setActiveSection("knowledge")}
-              type="button"
-            >
-              <MenuBookOutlinedIcon />
-            </button>
-          </Tooltip>
-          <Tooltip content="MCP integrations">
-            <button
-              aria-label="MCP integrations"
-              aria-pressed={activeSection === "mcp"}
-              className="activity-item"
-              onClick={() => setActiveSection("mcp")}
-              type="button"
-            >
-              <ExtensionOutlinedIcon />
-            </button>
-          </Tooltip>
-          <span className="activity-spacer" />
-          <Tooltip content="Terminal">
-            <button
-              aria-label="Open terminal"
-              className="activity-item"
-              onClick={() => setBottomTab("terminal")}
-              type="button"
-            >
-              <TerminalRoundedIcon />
-            </button>
-          </Tooltip>
-        </nav>
+        <ActivityRail
+          activeSection={activeSection}
+          onOpenTerminal={() => setBottomTab("terminal")}
+          onSectionChange={setActiveSection}
+        />
 
         <section aria-label="File and search sidebar" className="side-panel">
           {renderSidebar()}
@@ -332,10 +220,12 @@ export function WorkspaceShell() {
         <AgentPanel
           agents={agents}
           taskType={taskType}
+          taskPrompt={taskPrompt}
           onAddAgent={addAgent}
           onAgentUpdate={updateAgent}
           onOrchestratorChange={setOrchestratorEnabled}
           onTaskTypeChange={setTaskType}
+          onTaskPromptChange={setTaskPrompt}
           onStartRun={startRun}
           orchestratorEnabled={orchestratorEnabled}
           runCount={runCount}

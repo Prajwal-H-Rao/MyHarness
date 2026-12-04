@@ -15,6 +15,16 @@ describe("searchFiles", () => {
         line: 1,
         text: 'import { WorkspaceShell } from "@/features/workspace/WorkspaceShell";',
       },
+      {
+        path: "/src/app/page.tsx",
+        line: 4,
+        text: "return <WorkspaceShell />;",
+      },
+      {
+        path: "/src/features/workspace/WorkspaceShell.tsx",
+        line: 1,
+        text: "export function WorkspaceShell() {",
+      },
     ]);
   });
 

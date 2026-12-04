@@ -1,0 +1,69 @@
+@media (max-width: 1180px) {
+  .workspace-grid {
+    grid-template-columns: 48px 225px minmax(340px, 1fr) 270px;
+  }
+}
+
+@media (max-width: 980px) {
+  .workspace-grid {
+    grid-template-columns: 46px 220px minmax(320px, 1fr);
+  }
+
+  .agents-panel {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .topbar {
+    padding: 0 9px;
+  }
+
+  .topbar-left,
+  .topbar-right {
+    gap: 8px;
+  }
+
+  .surface-switch {
+    display: none;
+  }
+
+  .repo-context {
+    display: none;
+  }
+
+  .workspace-grid {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+
+  .side-panel {
+    display: none;
+  }
+
+  .editor-column {
+    grid-column: 2;
+    grid-template-rows: minmax(180px, 1fr) 190px 24px;
+  }
+
+  .editor-workspace {
+    grid-template-rows: 38px 30px minmax(0, 1fr);
+  }
+
+  .topbar .run-button.btn {
+    min-width: 34px;
+    padding: 0 8px;
+  }
+
+  .run-button-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,20 +1,25 @@
 # Harness UI features
 
 This repository contains the front-end scaffold only. Backend-dependent actions are displayed as pending or local UI state; no service, browser automation, model call, upload, or database write is made.
+Jest overwrites `test-report.html` after every run, and GitHub Actions publishes that report as a workflow artifact.
 
 ## Workspace
 
 - Next.js App Router shell with dark and light themes.
 - Monaco editor, xterm terminal, file explorer, file-name search, and in-file code search.
-- GitHub navigation limited to a sample repository tree.
+- Terminal session tabs as a UI foundation for future tmux-style views.
+- GitHub navigation limited to a sample repository tree, with local/remote branch indicators and a branch selector.
 - Responsive workbench layout and MUI icons.
 
 ## Agents and tasks
 
 - Multi-agent panel with editable roles and per-agent provider/model selection.
+- Per-agent `agent.md` upload, loaded into in-memory UI state for that agent.
 - Orchestrator preference for task- and complexity-based model selection.
 - Task types for coding, research, job applications, and general browser tasks.
-- Local run queue and history placeholders; runtime execution is not connected.
+- A task prompt field for the desired outcome.
+- Local agent run queue and history placeholders.
+- Provider, model, and orchestration controls are not connected to model APIs.
 
 ## Browser
 

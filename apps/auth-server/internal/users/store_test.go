@@ -3,10 +3,10 @@ package users
 import (
 	"encoding/json"
 	"errors"
-	"sync"
-	"strconv"
 	"os"
 	"path/filepath"
+	"strconv"
+	"sync"
 	"testing"
 )
 

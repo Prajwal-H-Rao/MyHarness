@@ -120,3 +120,21 @@ func writeTokenError(w http.ResponseWriter, err error) {
 	}
 	writeError(w, http.StatusUnauthorized, "invalid_token", err.Error())
 }
+
+// only rejects other methods with JSON 405.
+func only(method string, h http.Handler) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// GET also matches HEAD, matching net/http ServeMux.
+		if r.Method != method && !(method == http.MethodGet && r.Method == http.MethodHead) {
+			w.Header().Set("Allow", method)
+			writeError(w, http.StatusMethodNotAllowed, "method_not_allowed", "method not allowed")
+			return
+		}
+		h.ServeHTTP(w, r)
+	}
+}
+
+// jsonNotFound returns JSON 404.
+func jsonNotFound(w http.ResponseWriter, _ *http.Request) {
+	writeError(w, http.StatusNotFound, "not_found", "not found")
+}

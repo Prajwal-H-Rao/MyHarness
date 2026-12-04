@@ -29,7 +29,7 @@ func (s *server) handleConnectors(w http.ResponseWriter, _ *http.Request) {
 
 func (s *server) handleContextResolve(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Connector string                  `json:"connector"`
+		Connector string                     `json:"connector"`
 		Query     contextconn.ConnectorQuery `json:"query"`
 	}
 	if err := readJSON(r, &body); err != nil {
@@ -84,4 +84,22 @@ func writeJSON(w http.ResponseWriter, status int, body any) {
 
 func writeError(w http.ResponseWriter, status int, code, message string) {
 	writeJSON(w, status, map[string]any{"error": map[string]string{"code": code, "message": message}})
+}
+
+// only rejects other methods with JSON 405.
+func only(method string, h http.Handler) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// GET also matches HEAD, matching net/http ServeMux.
+		if r.Method != method && !(method == http.MethodGet && r.Method == http.MethodHead) {
+			w.Header().Set("Allow", method)
+			writeError(w, http.StatusMethodNotAllowed, "method_not_allowed", "method not allowed")
+			return
+		}
+		h.ServeHTTP(w, r)
+	}
+}
+
+// jsonNotFound returns JSON 404.
+func jsonNotFound(w http.ResponseWriter, _ *http.Request) {
+	writeError(w, http.StatusNotFound, "not_found", "not found")
 }

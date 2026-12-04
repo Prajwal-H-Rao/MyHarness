@@ -24,7 +24,7 @@ func TestSignVerifyRoundTrip(t *testing.T) {
 	if got.IssuedAt == 0 {
 		t.Fatal("iat not set")
 	}
-	if got.Expiry == 0 {
+	if got.Expiry == nil {
 		t.Fatal("exp not set")
 	}
 }
@@ -76,7 +76,7 @@ func TestExpiredTokenFails(t *testing.T) {
 
 func TestNotBeforeFails(t *testing.T) {
 	now := time.Unix(1000, 0)
-	token, _ := Sign(Claims{Subject: "u"}, "secret", SignOptions{NotBefore: 100 * time.Second, Now: now})
+	token, _ := Sign(Claims{Subject: "u"}, "secret", SignOptions{NotBefore: 100 * time.Second, Now: now, TTL: time.Hour})
 	if _, err := Verify(token, "secret", VerifyOptions{Now: now}); err != ErrInvalidToken {
 		t.Fatalf("err = %v", err)
 	}
@@ -86,7 +86,7 @@ func TestNotBeforeFails(t *testing.T) {
 }
 
 func TestIssuerAudience(t *testing.T) {
-	token, _ := Sign(Claims{Subject: "u"}, "secret", SignOptions{Issuer: "auth", Audience: "harness"})
+	token, _ := Sign(Claims{Subject: "u"}, "secret", SignOptions{Issuer: "auth", Audience: "harness", TTL: time.Hour})
 	if _, err := Verify(token, "secret", VerifyOptions{Issuer: "auth", Audience: "harness"}); err != nil {
 		t.Fatalf("valid failed: %v", err)
 	}
@@ -125,4 +125,25 @@ func split(token string) []string {
 	}
 	parts = append(parts, token[start:])
 	return parts
+}
+
+func TestExpZeroRejected(t *testing.T) {
+	// exp=0 (Unix epoch, in the past) is expired.
+	header := encodeSegment([]byte(`{"alg":"HS256","typ":"JWT"}`))
+	payload := `{"sub":"u","iat":1000,"exp":0}`
+	signingInput := header + "." + encodeSegment([]byte(payload))
+	tok := signingInput + "." + hmacSHA256(signingInput, "secret")
+	if _, err := Verify(tok, "secret", VerifyOptions{}); err != ErrTokenExpired {
+		t.Fatalf("exp=0 err = %v", err)
+	}
+}
+
+func TestMissingExpRejected(t *testing.T) {
+	header := encodeSegment([]byte(`{"alg":"HS256","typ":"JWT"}`))
+	payload := `{"sub":"u","iat":1000}`
+	signingInput := header + "." + encodeSegment([]byte(payload))
+	tok := signingInput + "." + hmacSHA256(signingInput, "secret")
+	if _, err := Verify(tok, "secret", VerifyOptions{}); err != ErrInvalidToken {
+		t.Fatalf("missing exp err = %v", err)
+	}
 }

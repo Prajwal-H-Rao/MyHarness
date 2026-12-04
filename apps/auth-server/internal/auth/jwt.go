@@ -23,21 +23,21 @@ var ErrTokenExpired = errors.New("token expired")
 // Claims are the verified fields inside a token.
 type Claims struct {
 	// Subject is the user id.
-	Subject string `json:"sub"`
-	Email   string `json:"email,omitempty"`
-	Name    string `json:"name,omitempty"`
+	Subject string   `json:"sub"`
+	Email   string   `json:"email,omitempty"`
+	Name    string   `json:"name,omitempty"`
 	Roles   []string `json:"roles,omitempty"`
-	Issuer  string `json:"iss,omitempty"`
+	Issuer  string   `json:"iss,omitempty"`
 	// Audience accepts a string or a list of strings on input.
-	Audience json.RawMessage `json:"aud,omitempty"`
-	IssuedAt int64           `json:"iat,omitempty"`
-	NotBefore int64          `json:"nbf,omitempty"`
-	Expiry   int64           `json:"exp,omitempty"`
+	Audience  json.RawMessage `json:"aud,omitempty"`
+	IssuedAt  int64           `json:"iat,omitempty"`
+	NotBefore int64           `json:"nbf,omitempty"`
+	Expiry    *int64          `json:"exp,omitempty"`
 }
 
 // SignOptions configure token creation.
 type SignOptions struct {
-	// TTL adds an exp claim. Zero means no expiry.
+	// TTL adds an exp claim. Required for a verifiable token.
 	TTL time.Duration
 	// Issuer sets iss.
 	Issuer string
@@ -83,7 +83,8 @@ func Sign(claims Claims, secret string, opts SignOptions) (string, error) {
 		out.IssuedAt = now.Unix()
 	}
 	if opts.TTL > 0 {
-		out.Expiry = now.Add(opts.TTL).Unix()
+		exp := now.Add(opts.TTL).Unix()
+		out.Expiry = &exp
 	}
 	if opts.NotBefore > 0 {
 		out.NotBefore = now.Add(opts.NotBefore).Unix()
@@ -170,7 +171,11 @@ func Verify(token, secret string, opts VerifyOptions) (Claims, error) {
 	if claims.NotBefore != 0 && nowUnix+leeway < claims.NotBefore {
 		return Claims{}, ErrInvalidToken
 	}
-	if claims.Expiry != 0 && nowUnix-leeway >= claims.Expiry {
+	if claims.Expiry == nil {
+		// Reject missing exp. A token with no expiry is not valid.
+		return Claims{}, ErrInvalidToken
+	}
+	if nowUnix-leeway >= *claims.Expiry {
 		return Claims{}, ErrTokenExpired
 	}
 	if opts.Issuer != "" && claims.Issuer != opts.Issuer {

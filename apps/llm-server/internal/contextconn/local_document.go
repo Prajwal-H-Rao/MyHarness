@@ -2,6 +2,7 @@ package contextconn
 
 import (
 	"context"
+	"sort"
 	"strings"
 )
 
@@ -31,8 +32,16 @@ func (c *LocalDocumentConnector) Name() string {
 // Resolve returns documents. If Query is non-empty, keep matching documents.
 func (c *LocalDocumentConnector) Resolve(_ context.Context, query ConnectorQuery) ([]ContextItem, error) {
 	needle := strings.ToLower(strings.TrimSpace(query.Query))
+	// Sort names. Deterministic order and Limit subset.
+	names := make([]string, 0, len(c.Documents))
+	for name := range c.Documents {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+
 	var items []ContextItem
-	for name, content := range c.Documents {
+	for _, name := range names {
+		content := c.Documents[name]
 		if needle != "" && !strings.Contains(strings.ToLower(name+" "+content), needle) {
 			continue
 		}

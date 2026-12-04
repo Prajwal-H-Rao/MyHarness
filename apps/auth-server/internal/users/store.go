@@ -19,10 +19,10 @@ import (
 
 // Errors returned by Store.
 var (
-	ErrUserExists        = errors.New("user already exists")
-	ErrInvalidInput      = errors.New("invalid input")
+	ErrUserExists         = errors.New("user already exists")
+	ErrInvalidInput       = errors.New("invalid input")
 	ErrInvalidCredentials = errors.New("invalid credentials")
-	ErrUserNotFound      = errors.New("user not found")
+	ErrUserNotFound       = errors.New("user not found")
 )
 
 // User is a stored account. PasswordHash is never exposed.
@@ -90,14 +90,21 @@ func (s *Store) Load() error {
 	defer s.mu.Unlock()
 	s.users = make(map[string]*User, len(list))
 	for _, u := range list {
-		// Skip null entries. Do not panic.
-		if u == nil {
+		if u == nil { // Skip null entries.
 			continue
 		}
-		// Normalize email. Reject empty id. Keep first on duplicate id.
 		u.Email = strings.ToLower(strings.TrimSpace(u.Email))
 		if u.ID == "" {
 			continue
+		}
+		if _, err := validateEmail(u.Email); err != nil { // Reject invalid email.
+			continue
+		}
+		if u.PasswordHash == "" { // Reject missing password hash.
+			continue
+		}
+		if len(u.Roles) == 0 {
+			u.Roles = []string{auth.DefaultRole}
 		}
 		if _, exists := s.users[u.ID]; exists {
 			continue
@@ -163,7 +170,6 @@ func (s *Store) Register(in RegisterInput) (PublicUser, error) {
 		name = email
 	}
 
-	// Hash before taking the lock.
 	hash, err := auth.HashPassword(in.Password)
 	if err != nil {
 		return PublicUser{}, err
@@ -290,5 +296,4 @@ func randomID() string {
 	return hex.EncodeToString(b[:])
 }
 
-// dummyHash is a valid-format hash for unknown users. Keeps timing flat.
 const dummyHash = "pbkdf2-sha256$600000$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="

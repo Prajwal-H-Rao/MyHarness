@@ -34,14 +34,16 @@ func NewServer(cfg Config) http.Handler {
 	}
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", s.handleHealth)
+	// Path-only patterns. Check method inside. JSON 404 + 405.
+	mux.HandleFunc("/health", only(http.MethodGet, http.HandlerFunc(s.handleHealth)))
 
 	// All LLM and context calls go through the auth server.
-	mux.Handle("POST /llm/chat", auth.Middleware(http.HandlerFunc(s.handleChat)))
-	mux.Handle("POST /llm/embeddings", auth.Middleware(http.HandlerFunc(s.handleEmbeddings)))
-	mux.Handle("GET /llm/providers", auth.Middleware(http.HandlerFunc(s.handleProviders)))
-	mux.Handle("POST /context/resolve", auth.Middleware(http.HandlerFunc(s.handleContextResolve)))
-	mux.Handle("GET /context/connectors", auth.Middleware(http.HandlerFunc(s.handleConnectors)))
+	mux.Handle("/llm/chat", only(http.MethodPost, auth.Middleware(http.HandlerFunc(s.handleChat))))
+	mux.Handle("/llm/embeddings", only(http.MethodPost, auth.Middleware(http.HandlerFunc(s.handleEmbeddings))))
+	mux.Handle("/llm/providers", only(http.MethodGet, auth.Middleware(http.HandlerFunc(s.handleProviders))))
+	mux.Handle("/context/resolve", only(http.MethodPost, auth.Middleware(http.HandlerFunc(s.handleContextResolve))))
+	mux.Handle("/context/connectors", only(http.MethodGet, auth.Middleware(http.HandlerFunc(s.handleConnectors))))
+	mux.HandleFunc("/", jsonNotFound)
 	return mux
 }
 
@@ -55,15 +57,15 @@ func (s *server) handleHealth(w http.ResponseWriter, _ *http.Request) {
 
 // chatBody is the /llm/chat request.
 type chatBody struct {
-	Provider     string                  `json:"provider"`
-	Model        string                  `json:"model"`
-	Messages     []llm.Message           `json:"messages"`
-	Temperature  *float64                `json:"temperature,omitempty"`
-	MaxTokens    *int                    `json:"maxTokens,omitempty"`
-	SystemPrompt string                  `json:"systemPrompt"`
+	Provider     string                    `json:"provider"`
+	Model        string                    `json:"model"`
+	Messages     []llm.Message             `json:"messages"`
+	Temperature  *float64                  `json:"temperature,omitempty"`
+	MaxTokens    *int                      `json:"maxTokens,omitempty"`
+	SystemPrompt string                    `json:"systemPrompt"`
 	Context      []contextconn.ContextItem `json:"context,omitempty"`
 	// Connectors names context connectors to resolve and inject.
-	Connectors   []string                `json:"connectors,omitempty"`
+	Connectors     []string                   `json:"connectors,omitempty"`
 	ConnectorQuery contextconn.ConnectorQuery `json:"connectorQuery,omitempty"`
 }
 

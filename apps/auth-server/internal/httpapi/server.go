@@ -35,12 +35,14 @@ func NewServer(cfg Config) http.Handler {
 	s := &server{cfg: cfg}
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", s.handleHealth)
-	mux.HandleFunc("POST /auth/register", s.handleRegister)
-	mux.HandleFunc("POST /auth/login", s.handleLogin)
-	mux.HandleFunc("GET /auth/me", s.handleMe)
-	mux.HandleFunc("POST /auth/verify", s.handleVerify)
-	mux.HandleFunc("POST /auth/authorize", s.handleAuthorize)
+	// Path-only patterns. Check method inside. JSON 404 + 405.
+	mux.HandleFunc("/health", only(http.MethodGet, http.HandlerFunc(s.handleHealth)))
+	mux.HandleFunc("/auth/register", only(http.MethodPost, http.HandlerFunc(s.handleRegister)))
+	mux.HandleFunc("/auth/login", only(http.MethodPost, http.HandlerFunc(s.handleLogin)))
+	mux.HandleFunc("/auth/me", only(http.MethodGet, http.HandlerFunc(s.handleMe)))
+	mux.HandleFunc("/auth/verify", only(http.MethodPost, http.HandlerFunc(s.handleVerify)))
+	mux.HandleFunc("/auth/authorize", only(http.MethodPost, http.HandlerFunc(s.handleAuthorize)))
+	mux.HandleFunc("/", jsonNotFound)
 	return mux
 }
 
@@ -50,10 +52,10 @@ type server struct {
 
 // tokenResponse is returned by register and login.
 type tokenResponse struct {
-	User      users.PublicUser `json:"user"`
-	AccessToken string         `json:"accessToken"`
-	TokenType string           `json:"tokenType"`
-	ExpiresIn int              `json:"expiresIn"`
+	User        users.PublicUser `json:"user"`
+	AccessToken string           `json:"accessToken"`
+	TokenType   string           `json:"tokenType"`
+	ExpiresIn   int              `json:"expiresIn"`
 }
 
 func (s *server) handleHealth(w http.ResponseWriter, _ *http.Request) {
@@ -145,6 +147,11 @@ func (s *server) handleVerify(w http.ResponseWriter, r *http.Request) {
 	claims, err := auth.Verify(tok, s.cfg.JWTSecret, s.verifyOptions())
 	if err != nil {
 		writeTokenError(w, err)
+		return
+	}
+	// Re-check the user in store. Reject a validly-signed token for a missing user.
+	if _, found := s.cfg.Store.FindByID(claims.Subject); !found {
+		writeError(w, http.StatusUnauthorized, "invalid_token", "user no longer exists")
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"valid": true, "claims": claims})

@@ -80,10 +80,10 @@ func TestChatWithContextAndConnector(t *testing.T) {
 	defer done()
 
 	rec := postJSON(h, "/llm/chat", map[string]any{
-		"model":     "m",
-		"messages":  []map[string]string{{"role": "user", "content": "hi"}},
+		"model":      "m",
+		"messages":   []map[string]string{{"role": "user", "content": "hi"}},
 		"connectors": []string{"documents"},
-		"context":   []map[string]string{{"source": "inline", "content": "extra"}},
+		"context":    []map[string]string{{"source": "inline", "content": "extra"}},
 	}, "token")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d body=%s", rec.Code, rec.Body.String())

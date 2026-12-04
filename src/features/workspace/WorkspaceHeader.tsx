@@ -6,9 +6,9 @@ import {
   Tabs,
   Tooltip,
 } from "@prajwalrao/me-wi";
-import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import GitHubIcon from "@mui/icons-material/GitHub";
+import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import type { WorkspaceHeaderProps } from "./types/workspace";
@@ -25,9 +25,10 @@ export function WorkspaceHeader({
       <div className="topbar-left">
         <div aria-label="Harness" className="brand">
           <span className="brand-mark">
-            <AccountTreeOutlinedIcon aria-hidden="true" />
+            <HubOutlinedIcon aria-hidden="true" />
           </span>
           <span>Harness</span>
+          <span className="brand-subtitle">Model-agnostic workbench</span>
         </div>
         <div className="repo-context">
           <GitHubIcon aria-hidden="true" fontSize="small" />

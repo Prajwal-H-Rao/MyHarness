@@ -11,11 +11,13 @@ Jest overwrites `test-report.html` after every run, and GitHub Actions publishes
 - GitHub navigation limited to a sample repository tree, with local/remote branch indicators and a branch selector.
 - Responsive workbench layout and MUI icons.
 - Tablet screens use separate Workspace, Files & tools, and Agents views.
+- A provider-neutral hub mark pairs warm neutral surfaces with green primary controls and orange run actions or warnings.
 
 ## Agents and tasks
 
 - Multi-agent panel with editable roles and per-agent provider/model selection.
 - Per-agent `agent.md` upload, loaded into in-memory UI state for that agent.
+- Per-agent local-model override with an editable endpoint kept in UI state only.
 - Orchestrator preference for task- and complexity-based model selection.
 - Task types for coding, research, job applications, and general browser tasks.
 - A task prompt field for the desired outcome.

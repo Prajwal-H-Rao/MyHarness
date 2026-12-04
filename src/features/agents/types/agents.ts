@@ -11,6 +11,8 @@ export interface HarnessAgent {
   provider: AgentProvider;
   model: string;
   status: AgentStatus;
+  useLocalModel: boolean;
+  localEndpoint: string;
   instructionsFile?: string;
   instructions?: string;
 }
@@ -27,4 +29,10 @@ export interface AgentPanelProps {
   onTaskTypeChange: (taskType: TaskType) => void;
   onTaskPromptChange: (taskPrompt: string) => void;
   onStartRun: () => void;
+}
+
+export interface AgentModelSettingsProps {
+  agent: HarnessAgent;
+  orchestratorEnabled: boolean;
+  onAgentUpdate: (id: string, updates: Partial<HarnessAgent>) => void;
 }

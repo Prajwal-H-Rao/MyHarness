@@ -78,6 +78,8 @@ export function WorkspaceShell() {
         provider: "Anthropic",
         model: modelsByProvider.Anthropic[0],
         status: "idle",
+        useLocalModel: false,
+        localEndpoint: "",
       },
     ]);
   }

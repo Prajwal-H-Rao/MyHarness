@@ -10,6 +10,8 @@ export const initialAgents: HarnessAgent[] = [
     provider: "Anthropic",
     model: "Claude Sonnet",
     status: "idle",
+    useLocalModel: false,
+    localEndpoint: "",
   },
   {
     id: "builder",
@@ -19,6 +21,8 @@ export const initialAgents: HarnessAgent[] = [
     provider: "OpenAI",
     model: "GPT-4.1",
     status: "idle",
+    useLocalModel: false,
+    localEndpoint: "",
   },
   {
     id: "reviewer",
@@ -28,6 +32,8 @@ export const initialAgents: HarnessAgent[] = [
     provider: "Google",
     model: "Gemini 2.5 Pro",
     status: "idle",
+    useLocalModel: false,
+    localEndpoint: "",
   },
 ];
 

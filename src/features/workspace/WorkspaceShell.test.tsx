@@ -16,6 +16,8 @@ describe("WorkspaceShell", () => {
     const user = userEvent.setup();
     render(<WorkspaceShell />);
 
+    expect(screen.getByText("Model-agnostic workbench")).toBeInTheDocument();
+
     await user.click(screen.getByText("Browser"));
     expect(
       screen.getByRole("heading", { name: "Development preview" }),

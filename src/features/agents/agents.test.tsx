@@ -28,6 +28,8 @@ function AgentPanelHarness() {
             provider: "Anthropic",
             model: "Claude Sonnet",
             status: "idle",
+            useLocalModel: false,
+            localEndpoint: "",
           },
         ])
       }
@@ -64,6 +66,35 @@ describe("AgentPanel", () => {
     await user.selectOptions(provider, "OpenAI");
 
     expect(screen.getByRole("combobox", { name: "Planner model" })).toHaveValue("GPT-4.1");
+  });
+
+  it("uses a per-agent local endpoint without replacing its saved provider", async () => {
+    const user = userEvent.setup();
+    render(<AgentPanelHarness />);
+
+    const localToggle = screen.getByRole("switch", {
+      name: "Planner use local model",
+    });
+    await user.click(localToggle);
+
+    const endpoint = screen.getByRole("textbox", {
+      name: "Planner local provider endpoint",
+    });
+    await user.type(endpoint, "http://localhost:1234/v1");
+    expect(endpoint).toHaveValue("http://localhost:1234/v1");
+    expect(
+      screen.getByText("Local endpoint is UI-only; no connection is made."),
+    ).toBeInTheDocument();
+
+    await user.click(localToggle);
+    expect(
+      screen.queryByRole("textbox", {
+        name: "Planner local provider endpoint",
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("combobox", { name: "Planner provider" }),
+    ).toHaveValue("Anthropic");
   });
 
   it("allows agent customization and queues a run without claiming execution", async () => {

@@ -12,9 +12,10 @@ import {
 import { useState } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
-import type { AgentPanelProps, HarnessAgent } from "./types/agents";
+import type { AgentPanelProps } from "./types/agents";
 import type { AgentPanelTab } from "./types/agents";
-import { agentProviders, modelsByProvider, taskTypes } from "./data/agents";
+import { taskTypes } from "./data/agents";
+import { AgentModelSettings } from "./AgentModelSettings";
 
 export function AgentPanel({
   agents,
@@ -31,10 +32,6 @@ export function AgentPanel({
 }: AgentPanelProps) {
   const [activeTab, setActiveTab] = useState<AgentPanelTab>("agents");
   const [instructionErrors, setInstructionErrors] = useState<Record<string, string>>({});
-  const providerOptions = agentProviders.map((provider) => ({
-    label: provider,
-    value: provider,
-  }));
 
   async function loadInstructions(agentId: string, file: File) {
     if (!file.name.toLowerCase().endsWith(".md")) {
@@ -86,7 +83,7 @@ export function AgentPanel({
         </div>
         <div className="provider-caption">
           {orchestratorEnabled
-            ? "Automatic model selection is on"
+            ? "Automatic selection is on; local overrides are per agent"
             : "Set a provider for each agent"}
         </div>
         <label className="control-label" htmlFor="task-type">
@@ -145,42 +142,10 @@ export function AgentPanel({
                   {agent.status === "queued" ? "Queued" : "Idle"}
                 </div>
               </div>
-              <label className="control-label" htmlFor={`provider-${agent.id}`}>
-                Model provider
-              </label>
-              <Select
-                aria-label={`${agent.name} provider`}
-                className="agent-provider"
-                disabled={orchestratorEnabled}
-                id={`provider-${agent.id}`}
-                onChange={(event) => {
-                  const provider = event.target.value as HarnessAgent["provider"];
-                  onAgentUpdate(agent.id, {
-                    provider,
-                    model: modelsByProvider[provider][0],
-                  });
-                }}
-                options={providerOptions}
-                size="s"
-                value={agent.provider}
-              />
-              <label className="control-label" htmlFor={`model-${agent.id}`}>
-                Model
-              </label>
-              <Select
-                aria-label={`${agent.name} model`}
-                className="agent-provider"
-                disabled={orchestratorEnabled}
-                id={`model-${agent.id}`}
-                onChange={(event) =>
-                  onAgentUpdate(agent.id, { model: event.target.value })
-                }
-                options={modelsByProvider[agent.provider].map((model) => ({
-                  label: model,
-                  value: model,
-                }))}
-                size="s"
-                value={agent.model}
+              <AgentModelSettings
+                agent={agent}
+                onAgentUpdate={onAgentUpdate}
+                orchestratorEnabled={orchestratorEnabled}
               />
               <label className="control-label" htmlFor={`role-${agent.id}`}>
                 Agent role
@@ -246,7 +211,8 @@ export function AgentPanel({
         <p>Provider settings are local until a runtime is connected.</p>
         <Button
           className="agent-run-button"
-          color="primary"
+          color="var(--action)"
+          foreground="var(--action-ink)"
           onClick={onStartRun}
           size="s"
           variant="solid"

@@ -110,4 +110,26 @@ describe("AgentPanel", () => {
       initialAgents.length - 1,
     );
   });
+
+  it("reports invalid Markdown files and file read failures", async () => {
+    render(<AgentPanelHarness />);
+    const input = screen.getByLabelText("Planner agent.md");
+
+    fireEvent.change(input, {
+      target: {
+        files: [new File(["not markdown"], "instructions.txt", { type: "text/plain" })],
+      },
+    });
+    expect(await screen.findByText("Choose a Markdown file.")).toBeInTheDocument();
+
+    const unreadableFile = new File([""], "agent.md", { type: "text/markdown" });
+    Object.defineProperty(unreadableFile, "text", {
+      value: jest.fn().mockRejectedValue(new Error("read failed")),
+    });
+    fireEvent.change(input, { target: { files: [unreadableFile] } });
+
+    expect(
+      await screen.findByText("Could not read this file. Choose it again to retry."),
+    ).toBeInTheDocument();
+  });
 });

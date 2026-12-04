@@ -16,7 +16,7 @@ function escapeHtml(value) {
 
 function renderReport(results) {
   const assertions = (results.testResults ?? []).flatMap((suite) =>
-    (suite.assertionResults ?? []).map((test) => ({
+    (suite.testResults ?? suite.assertionResults ?? []).map((test) => ({
       file: path.relative(process.cwd(), suite.testFilePath),
       name: [...(test.ancestorTitles ?? []), test.title].join(" › "),
       status: test.status ?? "unknown",
@@ -34,7 +34,10 @@ function renderReport(results) {
   const passed = results.numPassedTests ?? 0;
   const failed = results.numFailedTests ?? 0;
   const skipped = results.numPendingTests ?? 0;
-  const completed = results.success ? "Passed" : "Failed";
+  const completed =
+    failed === 0 && (results.numRuntimeErrorTestSuites ?? 0) === 0
+      ? "Passed"
+      : "Failed";
 
   return `<!doctype html>
 <html lang="en">

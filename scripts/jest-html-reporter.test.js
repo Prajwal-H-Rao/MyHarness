@@ -13,7 +13,7 @@ function createResults(title, success = true) {
     testResults: [
       {
         testFilePath: path.join(process.cwd(), "sample.test.js"),
-        assertionResults: [
+        testResults: [
           {
             ancestorTitles: ["sample suite"],
             title,

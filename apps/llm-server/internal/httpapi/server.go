@@ -43,6 +43,10 @@ func NewServer(cfg Config) http.Handler {
 	mux.Handle("/llm/providers", only(http.MethodGet, auth.Middleware(http.HandlerFunc(s.handleProviders))))
 	mux.Handle("/context/resolve", only(http.MethodPost, auth.Middleware(http.HandlerFunc(s.handleContextResolve))))
 	mux.Handle("/context/connectors", only(http.MethodGet, auth.Middleware(http.HandlerFunc(s.handleConnectors))))
+	// Agent endpoints. JWT access token + auth-server authorization. `agents:run`.
+	agentAuth := authclient.New(auth.BaseURL, "agents:run")
+	mux.Handle("/agent/chat", only(http.MethodPost, agentAuth.Middleware(http.HandlerFunc(s.handleChat))))
+	mux.Handle("/agent/run", only(http.MethodPost, agentAuth.Middleware(http.HandlerFunc(s.handleChat))))
 	mux.HandleFunc("/", jsonNotFound)
 	return mux
 }

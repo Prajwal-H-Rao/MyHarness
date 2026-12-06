@@ -2,6 +2,11 @@
 
 MyHarness is a monorepo. One git repo. A mix of npm workspaces and Go modules. A Go workspace ties the Go modules together.
 
+## Consolidated docs
+
+- [docs/auth-server.md](docs/auth-server.md) — auth server.
+- [docs/harness-backend.md](docs/harness-backend.md) — harness backend.
+
 ## Packages
 
 - `apps/harness` — `@myharness/harness`. The MyHarness workbench. A Next.js App Router UI for coding and agent-led tasks. npm workspace. See [apps/harness/features.md](apps/harness/features.md) for the feature inventory and [apps/harness/feature.md](apps/harness/feature.md) for backend capabilities each feature needs.

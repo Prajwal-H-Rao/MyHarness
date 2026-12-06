@@ -40,12 +40,23 @@ func main() {
 		log.Fatalf("auth-server: load user store: %v", err)
 	}
 
+	// Refresh token TTL. Default 24h.
+	refreshTTL := 24 * time.Hour
+	if raw := os.Getenv("AUTH_REFRESH_TOKEN_TTL_SECONDS"); raw != "" {
+		if secs, err := strconv.Atoi(raw); err == nil && secs > 0 {
+			refreshTTL = time.Duration(secs) * time.Second
+		}
+	}
+
 	handler := httpapi.NewServer(httpapi.Config{
-		Store:     store,
-		JWTSecret: secret,
-		TokenTTL:  ttl,
-		Issuer:    os.Getenv("AUTH_JWT_ISSUER"),
-		Audience:  os.Getenv("AUTH_JWT_AUDIENCE"),
+		Store:       store,
+		JWTSecret:   secret,
+		TokenTTL:    ttl,
+		Issuer:      os.Getenv("AUTH_JWT_ISSUER"),
+		Audience:    os.Getenv("AUTH_JWT_AUDIENCE"),
+		RefreshTTL:  refreshTTL,
+		OAuthSecret: os.Getenv("AUTH_OAUTH_SECRET"),
+		CORSOrigin:  os.Getenv("AUTH_CORS_ORIGIN"),
 	})
 
 	srv := &http.Server{

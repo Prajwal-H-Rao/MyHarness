@@ -25,12 +25,26 @@ type Config struct {
 	Issuer string
 	// Audience sets and requires aud.
 	Audience string
+	// OAuthSecret, if set, requires X-OAuth-Secret. Only next-auth server should call /auth/oauth.
+	OAuthSecret string
+	// CORSOrigin for browser calls.
+	CORSOrigin string
+	// Refresh holds refresh tokens. Created if nil.
+	Refresh *auth.RefreshStore
+	// RefreshTTL is refresh token lifetime. Default 24h.
+	RefreshTTL time.Duration
 }
 
 // NewServer builds an http.Handler.
 func NewServer(cfg Config) http.Handler {
 	if cfg.TokenTTL <= 0 {
 		cfg.TokenTTL = time.Hour
+	}
+	if cfg.RefreshTTL <= 0 {
+		cfg.RefreshTTL = 24 * time.Hour
+	}
+	if cfg.Refresh == nil {
+		cfg.Refresh = auth.NewRefreshStore()
 	}
 	s := &server{cfg: cfg}
 
@@ -42,8 +56,13 @@ func NewServer(cfg Config) http.Handler {
 	mux.HandleFunc("/auth/me", only(http.MethodGet, http.HandlerFunc(s.handleMe)))
 	mux.HandleFunc("/auth/verify", only(http.MethodPost, http.HandlerFunc(s.handleVerify)))
 	mux.HandleFunc("/auth/authorize", only(http.MethodPost, http.HandlerFunc(s.handleAuthorize)))
+	// Refresh + logout.
+	mux.HandleFunc("/auth/refresh", only(http.MethodPost, http.HandlerFunc(s.handleRefresh)))
+	mux.HandleFunc("/auth/logout", only(http.MethodPost, http.HandlerFunc(s.handleLogout)))
+	// OAuth via next-auth. Not Google/GitHub backend endpoints. Generate auth + refresh.
+	mux.HandleFunc("/auth/oauth", only(http.MethodPost, http.HandlerFunc(s.handleOAuthToken)))
 	mux.HandleFunc("/", jsonNotFound)
-	return mux
+	return withCORS(mux, cfg.CORSOrigin)
 }
 
 type server struct {
@@ -52,10 +71,11 @@ type server struct {
 
 // tokenResponse is returned by register and login.
 type tokenResponse struct {
-	User        users.PublicUser `json:"user"`
-	AccessToken string           `json:"accessToken"`
-	TokenType   string           `json:"tokenType"`
-	ExpiresIn   int              `json:"expiresIn"`
+	User         users.PublicUser `json:"user"`
+	AccessToken  string           `json:"accessToken"`
+	RefreshToken string           `json:"refreshToken"`
+	TokenType    string           `json:"tokenType"`
+	ExpiresIn    int              `json:"expiresIn"`
 }
 
 func (s *server) handleHealth(w http.ResponseWriter, _ *http.Request) {
@@ -88,16 +108,13 @@ func (s *server) handleRegister(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Issue a token for the new account.
 	stored, _ := s.cfg.Store.FindByID(user.ID)
-	token, err := s.issueToken(stored)
+	resp, err := s.issueTokens(stored, user)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "internal_error", "internal server error")
 		return
 	}
-	writeJSON(w, http.StatusCreated, tokenResponse{
-		User: user, AccessToken: token, TokenType: "Bearer", ExpiresIn: int(s.cfg.TokenTTL.Seconds()),
-	})
+	writeJSON(w, http.StatusCreated, resp)
 }
 
 func (s *server) handleLogin(w http.ResponseWriter, r *http.Request) {
@@ -114,14 +131,12 @@ func (s *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "invalid_credentials", "email or password is incorrect")
 		return
 	}
-	token, err := s.issueToken(user)
+	resp, err := s.issueTokens(user, user.Public())
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "internal_error", "internal server error")
 		return
 	}
-	writeJSON(w, http.StatusOK, tokenResponse{
-		User: user.Public(), AccessToken: token, TokenType: "Bearer", ExpiresIn: int(s.cfg.TokenTTL.Seconds()),
-	})
+	writeJSON(w, http.StatusOK, resp)
 }
 
 func (s *server) handleMe(w http.ResponseWriter, r *http.Request) {

@@ -145,3 +145,18 @@ func containsStr(s, sub string) bool {
 	}
 	return false
 }
+
+func TestAgentEndpointsRequireToken(t *testing.T) {
+	h, done := newTestHandler(t, &fakeProvider{})
+	defer done()
+	// no token -> 401
+	rec := postJSON(h, "/agent/chat", map[string]any{"model": "m", "messages": []any{}}, "")
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("agent no token %d", rec.Code)
+	}
+	// with token -> reaches provider (fake auth returns 200)
+	rec = postJSON(h, "/agent/run", map[string]any{"model": "m", "messages": []map[string]string{{"role": "user", "content": "hi"}}}, "token")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("agent run %d %s", rec.Code, rec.Body.String())
+	}
+}

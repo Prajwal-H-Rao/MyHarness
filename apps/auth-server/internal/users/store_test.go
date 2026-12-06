@@ -221,3 +221,32 @@ func TestLoadDedupEmail(t *testing.T) {
 		t.Fatal("duplicate email id 2 kept")
 	}
 }
+
+func TestOAuthUnverifiedEmailNotLinked(t *testing.T) {
+	s := NewStore("")
+	// existing password account
+	_, _ = s.Register(RegisterInput{Email: "victim@x.com", Password: "password123"})
+	// OAuth with same email but UNVERIFIED
+	u, err := s.OAuthLogin("google", "attacker-ext", "victim@x.com", "A", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u.Email == "victim@x.com" {
+		t.Fatal("unverified email linked/created")
+	}
+	// existing account not linked
+	victim, _ := s.FindByEmail("victim@x.com")
+	if victim.OAuthProvider != "" {
+		t.Fatal("victim account linked via unverified email")
+	}
+	// verified email links
+	u2, err := s.OAuthLogin("google", "ok-ext", "victim@x.com", "A", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = u2
+	victim, _ = s.FindByEmail("victim@x.com")
+	if victim.OAuthProvider != "google" {
+		t.Fatalf("verified not linked: %+v", victim)
+	}
+}

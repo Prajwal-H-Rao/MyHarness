@@ -25,7 +25,6 @@ var (
 	ErrUserNotFound       = errors.New("user not found")
 )
 
-// User is a stored account. PasswordHash is never exposed.
 type User struct {
 	ID           string    `json:"id"`
 	Email        string    `json:"email"`
@@ -33,9 +32,11 @@ type User struct {
 	Roles        []string  `json:"roles"`
 	CreatedAt    time.Time `json:"createdAt"`
 	PasswordHash string    `json:"passwordHash"`
+	// OAuth provider link. Empty for password-only accounts.
+	OAuthProvider string `json:"oauthProvider,omitempty"`
+	OAuthID       string `json:"oauthId,omitempty"`
 }
 
-// PublicUser is a user without secrets. Safe to return to clients.
 type PublicUser struct {
 	ID        string    `json:"id"`
 	Email     string    `json:"email"`
@@ -44,12 +45,10 @@ type PublicUser struct {
 	CreatedAt time.Time `json:"createdAt"`
 }
 
-// Public returns a secret-free copy.
 func (u *User) Public() PublicUser {
 	return PublicUser{ID: u.ID, Email: u.Email, Name: u.Name, Roles: append([]string{}, u.Roles...), CreatedAt: u.CreatedAt}
 }
 
-// RegisterInput is the input for Register.
 type RegisterInput struct {
 	Email    string
 	Password string
@@ -57,7 +56,6 @@ type RegisterInput struct {
 	// Roles in input are ignored. Registration cannot self-assign roles.
 }
 
-// Store holds users. Safe for concurrent use.
 type Store struct {
 	mu       sync.RWMutex
 	saveMu   sync.Mutex
@@ -65,12 +63,10 @@ type Store struct {
 	filePath string
 }
 
-// NewStore returns a store. Empty filePath means in-memory only.
 func NewStore(filePath string) *Store {
 	return &Store{users: make(map[string]*User), filePath: filePath}
 }
 
-// Load reads users from disk. Missing file starts empty.
 func (s *Store) Load() error {
 	if s.filePath == "" {
 		return nil
@@ -95,22 +91,29 @@ func (s *Store) Load() error {
 			continue
 		}
 		u.Email = strings.ToLower(strings.TrimSpace(u.Email))
-		if u.ID == "" || u.PasswordHash == "" {
+		if u.ID == "" {
 			continue
 		}
-		if _, err := validateEmail(u.Email); err != nil {
+		if u.PasswordHash == "" && u.OAuthProvider == "" {
 			continue
 		}
-		if seenEmails[u.Email] { // Keep first duplicate email.
-			continue
+		if u.Email != "" {
+			if _, err := validateEmail(u.Email); err != nil {
+				continue
+			}
+			if seenEmails[u.Email] {
+				continue
+			}
 		}
 		if len(u.Roles) == 0 {
 			u.Roles = []string{auth.DefaultRole}
 		}
-		if _, exists := s.users[u.ID]; exists { // Keep first duplicate id.
+		if _, exists := s.users[u.ID]; exists {
 			continue
 		}
-		seenEmails[u.Email] = true
+		if u.Email != "" {
+			seenEmails[u.Email] = true
+		}
 		s.users[u.ID] = u
 	}
 	return nil
@@ -157,7 +160,6 @@ func (s *Store) writeSnapshot(list []*User) error {
 	return nil
 }
 
-// Register creates a new account. Rejects duplicate email. Assigns DefaultRole.
 func (s *Store) Register(in RegisterInput) (PublicUser, error) {
 	email, err := validateEmail(in.Email)
 	if err != nil {
@@ -215,7 +217,6 @@ func (s *Store) writeSnapshotLocked() error {
 	return s.writeSnapshot(list)
 }
 
-// VerifyCredentials checks email and password. Unknown email still runs a hash check.
 func (s *Store) VerifyCredentials(email, password string) (*User, error) {
 	normalized := strings.ToLower(strings.TrimSpace(email))
 
@@ -223,20 +224,20 @@ func (s *Store) VerifyCredentials(email, password string) (*User, error) {
 	user := s.findByEmailLocked(normalized)
 	s.mu.RUnlock()
 
+	// Run a hash check even for unknown or OAuth-only users. Keep timing flat.
 	var hash string
-	if user != nil {
+	if user != nil && user.PasswordHash != "" {
 		hash = user.PasswordHash
 	} else {
 		hash = dummyHash
 	}
 	ok := auth.VerifyPassword(password, hash)
-	if user == nil || !ok {
+	if user == nil || user.PasswordHash == "" || !ok {
 		return nil, ErrInvalidCredentials
 	}
 	return user, nil
 }
 
-// FindByID returns a copy of the user.
 func (s *Store) FindByID(id string) (*User, bool) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()

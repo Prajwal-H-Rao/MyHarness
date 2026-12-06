@@ -14,6 +14,10 @@ npm workspace under `apps/harness`. Go modules under `apps/auth-server` and `app
 
 Run from the repo root. `npm run test:ci`, `npm run typecheck`, `npm run build`. Each runs the npm workspace and Go modules. Go targets `test:go`, `typecheck:go`, `build:go`.
 
+## Consolidated docs
+
+`docs/auth-server.md`. `docs/harness-backend.md`.
+
 ## Guidelines
 
 Read `.github/copilot-instructions.md`, `Antislop.md`, and relevant `.github/skills/`. Keep source files under 300 lines. Add docs and tests. STE100 language. Keep changes inside the package that owns them. No commits.

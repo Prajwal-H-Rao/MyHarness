@@ -142,3 +142,40 @@ func only(method string, h http.Handler) http.HandlerFunc {
 func jsonNotFound(w http.ResponseWriter, _ *http.Request) {
 	writeError(w, http.StatusNotFound, "not_found", "not found")
 }
+
+// issueTokens issues a JWT access token + refresh token.
+func (s *server) issueTokens(user *users.User, public users.PublicUser) (tokenResponse, error) {
+	access, err := s.issueToken(user)
+	if err != nil {
+		return tokenResponse{}, err
+	}
+	refresh, err := s.cfg.Refresh.Issue(user.ID, s.cfg.RefreshTTL, "")
+	if err != nil {
+		return tokenResponse{}, err
+	}
+	return tokenResponse{
+		User:         public,
+		AccessToken:  access,
+		RefreshToken: refresh,
+		TokenType:    "Bearer",
+		ExpiresIn:    int(s.cfg.TokenTTL.Seconds()),
+	}, nil
+}
+
+// withCORS adds CORS headers. Handles OPTIONS preflight.
+func withCORS(handler http.Handler, origin string) http.Handler {
+	if origin == "" {
+		origin = "http://localhost:3000"
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", origin)
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-OAuth-Secret")
+		w.Header().Set("Vary", "Origin")
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		handler.ServeHTTP(w, r)
+	})
+}

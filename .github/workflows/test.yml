@@ -4,8 +4,11 @@ on:
   push:
   pull_request:
 
+# One monorepo. Separate jobs run tests for each package.
+# harness = apps/harness (harness backend). auth-server + llm-server = Go.
 jobs:
-  test:
+  harness:
+    name: harness backend
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -13,14 +16,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-go@v5
-        with:
-          go-version: "1.26"
-          cache: true
       - run: npm ci
-      - run: npm run test:ci
-      - run: npm run typecheck
-      - run: npm run build
+      - run: npm run test:ci --workspace @myharness/harness
+      - run: npm run typecheck --workspace @myharness/harness
+      - run: npm run build --workspace @myharness/harness
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -28,3 +27,29 @@ jobs:
           path: apps/harness/test-report.html
           if-no-files-found: warn
           retention-days: 30
+
+  auth-server:
+    name: auth server
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache: true
+      - run: go test ./apps/auth-server/...
+      - run: go vet ./apps/auth-server/...
+      - run: go build ./apps/auth-server/...
+
+  llm-server:
+    name: llm server
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache: true
+      - run: go test ./apps/llm-server/...
+      - run: go vet ./apps/llm-server/...
+      - run: go build ./apps/llm-server/...

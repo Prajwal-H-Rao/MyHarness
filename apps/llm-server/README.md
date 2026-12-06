@@ -59,7 +59,9 @@ All bodies are JSON. Protected routes need `Authorization: Bearer <token>`. The 
 - `POST /llm/chat` — body `{ provider?, model, messages, temperature?, maxTokens?, systemPrompt?, context?, connectors?, connectorQuery? }`. `messages` is `[{role, content}]`. `context` adds explicit `ContextItem`. `connectors` names registered connectors to resolve. `connectorQuery` filters connector results. Returns `{ model, provider, content, stopReason, usage }`. `400` bad input. `502` provider error. 
 - `POST /llm/embeddings` — body `{ provider?, model, inputs }`. Returns `{ model, provider, embeddings }`. 
 - `GET /llm/providers` — list providers. 
-- `POST /context/resolve` — body `{ connector, query }`. Returns `{ items }`. 
+- `POST /context/resolve` — body `{ connector, query }`. Returns `{ items }`.
+- `POST /agent/chat` — agent endpoint. Same body as `/llm/chat`. Requires access token + `agents:run`.
+- `POST /agent/run` — agent endpoint. Same body as `/llm/chat`. Requires access token + `agents:run`. 
 - `GET /context/connectors` — list connector names. 
 
 ## Context connectors

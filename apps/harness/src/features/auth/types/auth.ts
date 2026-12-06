@@ -6,5 +6,5 @@ export interface AuthPageProps {
 }
 
 export interface OAuthButtonsProps {
-  onUnavailable: (provider: OAuthProvider) => void;
+  onUnavailable?: (provider: OAuthProvider) => void;
 }

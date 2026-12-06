@@ -22,7 +22,15 @@ Used by `apps/llm-server` and any caller. Satisfies part of harness feature `Aut
 
 - `apps/auth-server` provides token signing, registration, and authorization. 
 - `apps/llm-server` calls `apps/auth-server` `POST /auth/authorize`. 
-- Harness app `apps/harness` is **not wired** to `apps/auth-server` yet. Its auth pages remain UI-only. `/workspace` is a temporary browser-session mock, not a security boundary. 
+- `apps/harness` uses next-auth + `apps/auth-server`. `apps/llm-server` uses access tokens. `/workspace` is a temporary browser-session mock, not a security boundary. 
+
+## Token storage (secure)
+
+- apps/auth-server issues JWT access + refresh. 
+- `apps/harness` uses **next-auth**. next-auth session cookie is **HttpOnly**, **Secure** (prod), **SameSite=Lax**, encrypted + signed with `AUTH_SECRET`. 
+- apps/auth-server tokens are kept **server-side** in next-auth `token`. NOT exposed in `/api/auth/session`. NOT in `localStorage`. NOT a JS-readable cookie. 
+- Normal email login uses next-auth **Credentials**. OAuth uses Google/GitHub. Same `jwt` logic. 
+- Read tokens server-side. `auth()` gives session (no token). Use `getToken` from `next-auth/jwt` with `AUTH_SECRET` to read `accessToken`/`refreshToken` from the HttpOnly cookie. Forward `accessToken` as `Authorization: Bearer` to `apps/llm-server`. `/api/auth/session` does not expose them. 
 
 ## Now provided by auth server
 

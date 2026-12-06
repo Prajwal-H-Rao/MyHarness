@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -17,6 +18,8 @@ import (
 )
 
 func main() {
+	// Load .env into process env. Existing env wins. Optional.
+	loadDotEnv(".env")
 	addr := listenAddr()
 	secret := os.Getenv("AUTH_JWT_SECRET")
 	nodeEnv := os.Getenv("NODE_ENV")
@@ -94,4 +97,29 @@ func listenAddr() string {
 		port = "4000"
 	}
 	return host + ":" + port
+}
+
+// loadDotEnv reads KEY=VALUE lines into env. Does not override set vars.
+func loadDotEnv(path string) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		k, v, ok := strings.Cut(line, "=")
+		if !ok {
+			continue
+		}
+		k = strings.TrimSpace(k)
+		v = strings.Trim(strings.TrimSpace(v), "\"'")
+		if k != "" {
+			if _, exists := os.LookupEnv(k); !exists {
+				_ = os.Setenv(k, v)
+			}
+		}
+	}
 }

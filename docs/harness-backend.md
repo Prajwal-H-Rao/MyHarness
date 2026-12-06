@@ -10,7 +10,7 @@ The harness package `apps/harness` is a **frontend prototype**. No harness backe
 - `apps/auth-server` — Go. `github.com/Prajwal-H-Rao/MyHarness/apps/auth-server`. Token signing, registration, authorization. See [auth-server.md](./auth-server.md). 
 - `apps/llm-server` — Go. `github.com/Prajwal-H-Rao/MyHarness/apps/llm-server`. LLM API calls, context handling, context connectors, local LLM connector. All through `apps/auth-server`. 
 
-The harness app is **not wired** to `apps/auth-server` or `apps/llm-server` yet. 
+OAuth uses next-auth + `apps/auth-server`. `apps/llm-server` is not wired to agent runs. `/workspace` is a mock. 
 
 features.md is UI feature inventory. `apps/harness/features.md`. Harness backend requirements are below. 
 
@@ -24,12 +24,12 @@ Original table location `apps/harness/feature.md`. Consolidated here.
 
 | Feature | UI foundation | Backend services needed | Status |
 | --- | --- | --- | --- |
-| Authentication and workspace access | Landing, login/signup forms, Google/GitHub OAuth buttons, temporary `/workspace` gate | Identity service. `apps/auth-server` provides token signing, registration, authorization, OAuth 2.0 (Google+GitHub) with state/CSRF + account linking, JWT access + refresh + rotation + revocation. Still needed: Google+GitHub OAuth app credentials, harness session storage, server-side authorization on harness workspace/API requests, replace mock gate. | `apps/auth-server`. Harness not wired. |
+| Authentication and workspace access | Landing, login/signup forms, Google/GitHub OAuth buttons, temporary `/workspace` gate | Identity service. `apps/auth-server` provides token signing, registration, authorization, `POST /auth/oauth`, JWT access + refresh + rotation + revocation. OAuth provider + state/CSRF done by next-auth. Still needed: Google+GitHub OAuth app credentials, harness session storage, server-side authorization on harness workspace/API requests, replace mock gate. | `apps/auth-server`. `apps/auth-server`. next-auth. |
 | Repository tree and GitHub navigation | Sample repository tree, local/remote branch indicators, branch selector | GitHub App or OAuth; repository/branch/tree/blob APIs; permission checks; server-side token storage + refresh. GitHub UI scope = repository-tree navigation. | Not connected. |
 | Editor, files, and search | Monaco, sample contents, file tree, file-name + in-file search | Workspace filesystem or Git-backed workspace; authorized file read/write/save + diff APIs; search/index service. Persist changes. Explicit conflict/error. | Not connected. |
 | Terminal and tmux-style sessions | xterm, session UI | Isolated workspace runtime; PTY over WebSocket; process/session manager; output buffering; resource limits; command permissions; cleanup. Not arbitrary commands in web server. | Not connected. |
 | Agents and task orchestration | Agent list, roles, instructions, task prompt/type, model selection, orchestrator preference, local run queue/history | Agent orchestration API; task scheduler/queue; execution workers; run-state persistence; streamed events; cancellation/retry; per-workspace authorization. Complexity routing needs policy/model-selection. | Not connected. |
-| Model providers and local endpoints | Provider/model selectors, per-agent local toggle + endpoint | Provider adapters; model catalog; server-side secret management; usage/limit; endpoint health. Keep API keys off browser. Local endpoint reachable from runtime or controlled local connector. `apps/llm-server` provides provider-neutral LLM APIs, context handling, context connectors, local LLM connector, all through `apps/auth-server`. | `apps/llm-server`. Harness not wired. |
+| Model providers and local endpoints | Provider/model selectors, per-agent local toggle + endpoint | Provider adapters; model catalog; server-side secret management; usage/limit; endpoint health. Keep API keys off browser. Local endpoint reachable from runtime or controlled local connector. `apps/llm-server` provides provider-neutral LLM APIs, context handling, context connectors, local LLM connector, all through `apps/auth-server`. | `apps/llm-server`. not wired to agent runs. |
 | Agent instruction files | Per-agent `agent.md` page memory | Authenticated upload/storage; validation + size limits; access control; persistence linked to agent/workspace. | Not connected. |
 | Document upload and context | Reference-document + knowledge UI; local selection | Upload API; object storage; malware/content validation; parsing/text extraction; metadata/ACL; quotas; lifecycle/deletion; indexing for supported formats. | Not connected. `apps/llm-server` context connector contract. |
 | Google Docs and Sheets | Google Workspace connector preferences; no manual editor | Google OAuth + consent; Drive Picker/Drive API; Docs API; Sheets API. Per-file `drive.file`. | Not connected. |
@@ -56,7 +56,7 @@ Original table location `apps/harness/feature.md`. Consolidated here.
 
 ## Honesty rule
 
-Until services are selected and connected, the UI labels actions as previews or local state. It does not imply an external action succeeded. The auth server and LLM server are real tested services. The harness app is not wired to them. 
+Until services are selected and connected, the UI labels actions as previews or local state. It does not imply an external action succeeded. The auth server and LLM server are real tested services. OAuth uses next-auth + `apps/auth-server`. `apps/llm-server` is not wired to agent runs. 
 
 ## LLM backend detail
 

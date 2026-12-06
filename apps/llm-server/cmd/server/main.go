@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -19,6 +20,7 @@ import (
 )
 
 func main() {
+	loadDotEnv(".env")
 	addr := listenAddr()
 
 	authBaseURL := os.Getenv("AUTH_SERVER_URL")
@@ -91,4 +93,18 @@ func listenAddr() string {
 		port = "4100"
 	}
 	return host + ":" + port
+}
+
+func loadDotEnv(path string) {
+	data, err := os.ReadFile(path)
+	if err != nil { return }
+	for _, line := range strings.Split(string(data), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") { continue }
+		k, v, ok := strings.Cut(line, "=")
+		if !ok { continue }
+		k = strings.TrimSpace(k)
+		v = strings.Trim(strings.TrimSpace(v), "\"'")
+		if k != "" { if _, exists := os.LookupEnv(k); !exists { _ = os.Setenv(k, v) } }
+	}
 }

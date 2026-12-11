@@ -18,6 +18,8 @@ type Config struct {
 	Providers map[string]llm.Provider
 	// DefaultProvider is used when a request does not name one.
 	DefaultProvider string
+	// DefaultModel is used when a request omits model.
+	DefaultModel string
 	// Context holds context connectors.
 	Context *contextconn.Registry
 }
@@ -83,7 +85,11 @@ func (s *server) handleChat(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if body.Model == "" {
+	model := body.Model
+	if model == "" {
+		model = s.cfg.DefaultModel
+	}
+	if model == "" {
 		writeError(w, http.StatusBadRequest, "invalid_input", "model is required")
 		return
 	}
@@ -101,7 +107,7 @@ func (s *server) handleChat(w http.ResponseWriter, r *http.Request) {
 	messages := contextconn.BuildMessages(body.SystemPrompt, items, body.Messages)
 
 	resp, err := provider.Chat(r.Context(), llm.ChatRequest{
-		Model:       body.Model,
+		Model:       model,
 		Messages:    messages,
 		Temperature: body.Temperature,
 		MaxTokens:   body.MaxTokens,
@@ -127,11 +133,15 @@ func (s *server) handleEmbeddings(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if body.Model == "" {
+	model := body.Model
+	if model == "" {
+		model = s.cfg.DefaultModel
+	}
+	if model == "" {
 		writeError(w, http.StatusBadRequest, "invalid_input", "model is required")
 		return
 	}
-	resp, err := provider.Embeddings(r.Context(), llm.EmbeddingRequest{Model: body.Model, Inputs: body.Inputs})
+	resp, err := provider.Embeddings(r.Context(), llm.EmbeddingRequest{Model: model, Inputs: body.Inputs})
 	if err != nil {
 		writeError(w, http.StatusBadGateway, "provider_error", err.Error())
 		return

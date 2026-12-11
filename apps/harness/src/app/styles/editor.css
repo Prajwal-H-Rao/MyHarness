@@ -215,8 +215,26 @@
 
 .terminal-title {
   justify-content: space-between;
+  gap: 12px;
   padding: 0 13px;
   border-bottom: 1px solid var(--line);
+}
+
+/* Keep buttons from shrinking into each other. */
+.terminal-title .terminal-tabs,
+.terminal-title .terminal-tabs .toolbar-group {
+  min-width: max-content;
+}
+
+.terminal-title .toolbar-group {
+  gap: 4px;
+}
+
+.terminal-title .top-action {
+  gap: 6px;
+  min-width: max-content;
+  padding-inline: 10px;
+  white-space: nowrap;
 }
 
 .terminal-tabs .me-wi-tabs {

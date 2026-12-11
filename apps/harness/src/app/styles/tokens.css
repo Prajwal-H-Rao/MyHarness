@@ -25,7 +25,8 @@
   --terminal-bg: #f5efe6;
   --font-sans: "IBM Plex Sans", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
-  font-family: var(--font-sans);
+  --font-open: "Open Sans", sans-serif;
+  font-family: var(--font-open);
 }
 
 [data-theme="me-wi-dark"] {

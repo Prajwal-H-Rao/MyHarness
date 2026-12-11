@@ -1,4 +1,5 @@
 .workbench {
+  font-family: var(--font-sans);
   display: grid;
   grid-template-rows: 54px minmax(0, 1fr);
   height: 100dvh;

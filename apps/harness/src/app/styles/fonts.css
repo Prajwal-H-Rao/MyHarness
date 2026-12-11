@@ -1,0 +1,42 @@
+/* Font rules. */
+
+/* Landing + other pages. */
+html,
+body,
+.landing-page,
+.auth-page,
+.public-page {
+  font-family: var(--font-open);
+}
+
+/* Harness UI + controls. */
+.workbench,
+.workbench button,
+.workbench input,
+.workbench select,
+.workbench textarea,
+.workbench label,
+.workbench .btn,
+.workbench .tab,
+.workbench .top-action,
+.workbench .run-button {
+  font-family: var(--font-sans);
+}
+
+.workbench .browser-address-input,
+.workbench .browser-address-input.input {
+  font-family: var(--font-sans);
+}
+
+/* Code. */
+.workbench code,
+.workbench pre,
+.workbench kbd,
+.workbench samp,
+.workbench .font-mono,
+.workbench .terminal-area,
+.workbench .terminal-view,
+.workbench .monaco-editor,
+.workbench .monaco-editor * {
+  font-family: var(--font-mono);
+}

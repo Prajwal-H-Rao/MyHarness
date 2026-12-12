@@ -2,17 +2,17 @@
 
 This repo is a monorepo. One git repo. No commits; the user commits.
 
-npm workspace under `apps/harness`. Go modules under `apps/auth-server` and `apps/llm-server`. Go workspace `go.work`.
+npm workspaces under `apps/`. `apps/harness`, `apps/auth-server`, `apps/llm-server`.
 
 ## Packages
 
 - `apps/harness` (`@myharness/harness`) — Next.js workbench. Its own `AGENTS.md` adds Next.js rules.
-- `apps/auth-server` — Go. `github.com/Prajwal-H-Rao/MyHarness/apps/auth-server`. Token signing, registration, authorization. Standard library only.
-- `apps/llm-server` — Go. `github.com/Prajwal-H-Rao/MyHarness/apps/llm-server`. LLM API calls, context handling, context connectors, local LLM connector. Standard library only. All LLM and context calls go through the auth server.
+- `apps/auth-server` (`@myharness/auth-server`) — Node.js + Express + TypeScript. Token signing, registration, authorization, refresh. bcryptjs. 
+- `apps/llm-server` (`@myharness/llm-server`) — Node.js + Express + TypeScript. LLM API calls, context handling, context connectors, local LLM connector. All LLM and context calls go through the auth server.
 
 ## Checks
 
-Run from the repo root. `npm run test:ci`, `npm run typecheck`, `npm run build`. Each runs the npm workspace and Go modules. Go targets `test:go`, `typecheck:go`, `build:go`.
+Run from the repo root. `npm run test:ci`, `npm run typecheck`, `npm run build`. Each runs every npm workspace.
 
 ## Consolidated docs
 

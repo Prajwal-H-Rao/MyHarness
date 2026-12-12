@@ -1,6 +1,6 @@
 # Harness UI features
 
-This package is the front-end scaffold. Backend-dependent actions are shown as pending or local UI state; no browser automation, model call, upload, or database write is made. Separate backends exist: `apps/auth-server` (Go auth) and `apps/llm-server` (Go LLM + context). OAuth uses next-auth + `apps/auth-server`. `apps/llm-server` is not wired to agent runs. `/workspace` is a mock.
+This package is the front-end scaffold. Backend-dependent actions are shown as pending or local UI state; no browser automation, model call, upload, or database write is made. Separate backends exist: `apps/auth-server` (Express auth) and `apps/llm-server` (Express LLM + context). OAuth uses next-auth + `apps/auth-server`. `apps/llm-server` is not wired to agent runs. `/workspace` is a mock.
 Jest overwrites `test-report.html` after every run, and GitHub Actions publishes that report as a workflow artifact.
 
 ## Workspace

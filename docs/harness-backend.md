@@ -7,8 +7,8 @@ Consolidated documentation for the harness backend.
 The harness package `apps/harness` is a **frontend prototype**. No harness backend package is selected beyond the standalone backends below. 
 
 - `apps/harness` (`@myharness/harness`) — Next.js UI. UI-only. Providers, repositories, OAuth, terminals, connectors, agent runs are not connected. Local UI state + sample data. 
-- `apps/auth-server` — Go. `github.com/Prajwal-H-Rao/MyHarness/apps/auth-server`. Token signing, registration, authorization. See [auth-server.md](./auth-server.md). 
-- `apps/llm-server` — Go. `github.com/Prajwal-H-Rao/MyHarness/apps/llm-server`. LLM API calls, context handling, context connectors, local LLM connector. All through `apps/auth-server`. 
+- `apps/auth-server` — Node.js + Express + TypeScript. Token signing, registration, authorization. See [auth-server.md](./auth-server.md). 
+- `apps/llm-server` — Node.js + Express + TypeScript. LLM API calls, context handling, context connectors, local LLM connector. All through `apps/auth-server`. 
 
 OAuth uses next-auth + `apps/auth-server`. `apps/llm-server` is not wired to agent runs. `/workspace` is a mock. 
 
@@ -67,8 +67,8 @@ See `apps/llm-server/README.md`.
 - **Context connector logic.** `Connector`. Registry. `LocalDocumentConnector`. `POST /context/resolve`. `GET /context/connectors`. 
 - **Local LLM connector.** `LocalLLMProvider`. OpenAI-compatible local endpoint. Ollama/LM Studio/vLLM. `LOCAL_LLM_BASE_URL`. 
 - **Through auth.** `authclient` calls `apps/auth-server` `POST /auth/authorize`. Permission `llm:call`. 
-- No model provider bundled. No external Go module. 
+- No model provider bundled. Express is the only runtime dependency. 
 
 ## Checks
 
-Root `npm run test:ci`, `npm run typecheck`, `npm run build`. Go `test:go`, `typecheck:go`, `build:go`. 
+Root `npm run test:ci`, `npm run typecheck`, `npm run build`. 

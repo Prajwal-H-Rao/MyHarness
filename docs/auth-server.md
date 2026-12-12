@@ -2,18 +2,18 @@
 
 Consolidated documentation for `apps/auth-server`. 
 
-Standalone auth server. **Go 1.26.** Go standard library only. No external runtime module. 
+Standalone auth server. **Node.js + Express 5. TypeScript.** 
 
-Module: `github.com/Prajwal-H-Rao/MyHarness/apps/auth-server`. 
+Package `@myharness/auth-server`. Runtime dependency: Express. Password hashing: bcryptjs. Everything else uses Node built-ins (`node:crypto`, `node:fs`, `node:http`). 
 
-In the monorepo, auth backend = `apps/auth-server`. It is a Go module, not an npm package. 
+In the monorepo, auth backend = `apps/auth-server`. 
 
 ## What it does
 
 Three jobs. 
 
-1. **Signing.** Issues signed tokens. Verifies signed tokens. JWT with HS256 (HMAC-SHA256). No external key store. `crypto/hmac`, `crypto/sha256`. 
-2. **Registration.** Creates accounts. Hashes passwords with PBKDF2-SHA256. Rejects duplicate emails. Registration cannot self-assign roles. 
+1. **Signing.** Issues signed tokens. Verifies signed tokens. JWT with HS256 (HMAC-SHA256). No external key store. `node:crypto`. 
+2. **Registration.** Creates accounts. Hashes passwords with bcryptjs (SHA-256 pre-hash, cost 12). Rejects duplicate emails. Registration cannot self-assign roles. 
 3. **Authorization.** Checks roles and permissions. Role-based access control. 
 
 ## What it provides
@@ -55,23 +55,24 @@ Not provided here.
 
 ## Layout
 
-- `cmd/server/main.go` — process entry. Reads env. Starts `net/http`. 
-- `internal/auth/jwt.go` — JWT HS256 sign and verify. 
-- `internal/auth/password.go` — PBKDF2-SHA256 password hashing. 
-- `internal/auth/authorization.go` — roles and permissions. 
-- `internal/users/store.go` — user store. In-memory or JSON file. Atomic save. Concurrency safe. 
-- `internal/users/roles.go` — lenient role parsing. 
-- `internal/httpapi/server.go` — HTTP routes. 
-- `internal/httpapi/helpers.go` — JSON, Bearer, error helpers. `only`, `jsonNotFound`. 
+- `src/main.ts` — process entry. Reads env. Starts Express. 
+- `src/jwt.ts` — JWT HS256 sign and verify. 
+- `src/password.ts` — bcryptjs hashing. Legacy PBKDF2 verify. 
+- `src/authorization.ts` — roles and permissions. 
+- `src/users.ts` — user store. In-memory or JSON file. Atomic save. 
+- `src/roles.ts` — lenient role parsing. 
+- `src/refresh.ts` — refresh rotation and reuse detection. 
+- `src/server.ts` — Express routes. 
+- `src/middleware.ts` — CORS, JSON errors, Bearer, 404/405. 
 
 ## Run
 
 ```bash
 cd apps/auth-server
-go run ./cmd/server
+npm run dev
 ```
 
-Default port `4000`. Set `PORT`. Build `go build ./cmd/server`. 
+Default port `4000`. Set `PORT`. Build `npm run build`. Start `npm start`. 
 
 ## Configuration
 
@@ -113,21 +114,21 @@ Errors. `400`. `401`. `403`. `404`. `405`. `409`. JSON shape. `404` `not_found`.
 - Signature is `base64url(HMAC-SHA256(header + "." + payload, secret))`. Constant-time compare on verify. 
 - `alg=none` and other algorithms are rejected. Malformed, wrong-issuer, wrong-audience tokens are rejected. 
 - Expiry. `exp` required. `exp=0` rejected. Missing `exp` rejected. Expired rejected `token_expired`. `exp` pointer. `nbf` checked. 
-- Passwords use PBKDF2-SHA256. 600,000 iterations. Random 16-byte salt. 32-byte key. Constant-time compare. Unknown emails still run a hash check to keep timing flat. 
+- Passwords use bcryptjs. Cost 12. SHA-256 pre-hash avoids the 72-byte bcrypt limit. Unknown emails still run a bcrypt check to keep timing flat. Legacy PBKDF2 hashes verify and upgrade on login. 
 - Registration cannot self-assign roles. 
 
 ## Authorization model
 
 - Roles on the user. Default `user`. 
 - `admin` role grants every permission. `admin` does not grant other roles. 
-- Default role permissions in `auth.DefaultRolePermissions`. `user` gets `workspace:read`, `workspace:write`, `agents:run`, `llm:call`, `context:read`, `context:write`. `admin` adds `users:read`, `users:write`, `auth:admin`. 
-- `auth.Authorize(roles, Requirement{Role, Permission})`. Both checks apply when both are set. 
+- Default role permissions in `DEFAULT_ROLE_PERMISSIONS`. `user` gets `workspace:read`, `workspace:write`, `agents:run`, `llm:call`, `context:read`, `context:write`. `admin` adds `users:read`, `users:write`, `auth:admin`. 
+- `authorize(roles, { role, permission })`. Both checks apply when both are set. 
 
 ## User store
 
-- `users.Store`. `sync.RWMutex`. `Load`. `Save`. 
+- `UserStore`. `load()`. `save()`. Atomic write with a unique temp file. 
 - In-memory when no `AUTH_USER_STORE_PATH`. JSON file otherwise. `AUTH_USER_STORE_PATH`. 
-- `os.MkdirAll`. Unique tmp. `os.Rename`. Atomic. `0600`. 
+- `node:fs/promises` `mkdir`, `writeFile`, `rename`, `chmod`. Atomic. `0600`. Serialized saves. 
 - Concurrency safe. No lost users. Lock order safe. 
 - `Load`. Missing file starts empty. `[]` empty. `null` empty. Skips null. Normalizes email. Rejects invalid email. Rejects empty `id`. Rejects empty `passwordHash`. Keeps first duplicate id. Keeps first duplicate email. Defaults empty `roles` to `user`. `users.parseRoles`. Lenient roles. Trim + lowercase. Drop empty + unknown. `roles` wrong type not fatal. 
 - No plaintext password. `passwordHash` never returned. No secret in error or log. 
@@ -136,11 +137,11 @@ Errors. `400`. `401`. `403`. `404`. `405`. `409`. JSON shape. `404` `not_found`.
 
 ```bash
 cd apps/auth-server
-go test ./...
+npm test
 ```
 
-Standard `testing`. Covers signing, expiry, tamper, algorithm confusion, password hashing, authorization, user store persistence, full HTTP flows. 
+Node test runner. Covers signing, expiry, tamper, algorithm confusion, password hashing, authorization, refresh rotation and reuse, user store persistence, OAuth linking, full HTTP flows. 
 
 ## Cross-language use
 
-A caller calls `POST /auth/verify` or `POST /auth/authorize`. `apps/llm-server` uses `POST /auth/authorize`. A non-Go caller can use the same HTTP API. Share signing secrets to verify tokens independently, or call `/auth/verify`. 
+A caller calls `POST /auth/verify` or `POST /auth/authorize`. `apps/llm-server` uses `POST /auth/authorize`. Any client can use the same HTTP API. Share signing secrets to verify tokens independently, or call `/auth/verify`. 

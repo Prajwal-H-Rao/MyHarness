@@ -1,13 +1,13 @@
 # apps/auth-server
 
-Standalone auth server. **Go 1.26.** Go standard library only. 
+Auth server. **Node.js + Express 5. TypeScript.** 
 
-Token signing (JWT HS256), registration, authorization. 
+Token signing (JWT HS256), registration, authorization, refresh tokens. Passwords use bcryptjs. 
 
-Module `github.com/Prajwal-H-Rao/MyHarness/apps/auth-server`. 
+Package `@myharness/auth-server`. 
 
-Run `cd apps/auth-server && go run ./cmd/server`. 
+Run `cd apps/auth-server && npm run dev`. Listens on `:4000`. 
 
 **Consolidated documentation:** [docs/auth-server.md](../../docs/auth-server.md). 
 
-Tests `go test ./...`. 
+Tests `npm test`. 

@@ -2,7 +2,7 @@
 
 import { loadDotEnv, resolveConfig } from "./config.js";
 import { createAuthServer } from "./server.js";
-import { UserStore } from "./users.js";
+import { createStorage } from "./storage/index.js";
 
 function listenPort(): number {
   const raw = process.env.PORT ?? process.env.AUTH_PORT ?? "4000";
@@ -14,23 +14,29 @@ async function main(): Promise<void> {
   // Load .env. Existing env wins.
   loadDotEnv(".env");
 
-  const store = new UserStore(process.env.AUTH_USER_STORE_PATH);
-  await store.load();
-
+  // PostgreSQL when DATABASE_URL is set. In-memory otherwise.
+  const handle = await createStorage();
   // Resolve first. Fail fast on a bad production secret.
-  resolveConfig({ store });
+  resolveConfig({ storage: handle.storage });
 
-  const app = createAuthServer({ store });
+  const app = createAuthServer({ storage: handle.storage });
   const port = listenPort();
   const host = process.env.AUTH_HOST ?? "0.0.0.0";
 
   const server = app.listen(port, host, () => {
-    console.log(`auth-server listening on http://${host}:${port}`);
+    console.log(
+      `auth-server listening on http://${host}:${port} (storage: ${handle.postgres ? "postgres" : "memory"})`,
+    );
   });
 
   const shutdown = (signal: string): void => {
     console.log(`auth-server received ${signal}. Closing.`);
-    server.close(() => process.exit(0));
+    server.close(() => {
+      void handle.pool?.end().finally(() => process.exit(0));
+      if (handle.pool === undefined) {
+        process.exit(0);
+      }
+    });
     setTimeout(() => process.exit(1), 5000).unref();
   };
   process.on("SIGINT", () => shutdown("SIGINT"));

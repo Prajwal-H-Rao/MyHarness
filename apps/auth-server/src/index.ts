@@ -33,20 +33,12 @@ export {
   type Permission,
   type Requirement,
 } from "./authorization.js";
-export {
-  UserStore,
-  toPublicUser,
-  normalizeEmail,
-  validateEmail,
-  type RegisterInput,
-} from "./users.js";
-export { RefreshStore, RefreshError } from "./refresh.js";
-export { parseRoles, rolesOrDefault } from "./roles.js";
+export { normalizeEmail, validateEmail } from "./email.js";
 export type { OAuthProfile } from "./oauth.js";
 export {
   createAuthServer,
-  configFor,
   constantTimeEqual,
+  ADMIN_PERMISSION,
   type TokenResponse,
 } from "./server.js";
 export {
@@ -67,3 +59,21 @@ export {
   KnownRoutes,
 } from "./middleware.js";
 export type { AuthUser, StoredUser, Role, JwtClaims } from "./types.js";
+export {
+  MemoryStorage,
+} from "./storage/memory-rbac.js";
+export { PostgresStorage } from "./storage/postgres-rbac.js";
+export { createStorage, migrate, type StorageSettings, type StorageHandle } from "./storage/index.js";
+export {
+  StorageError,
+  STORAGE_ERRORS,
+  toPublicUser,
+  cloneUser,
+  type Storage,
+  type UserRecord,
+  type RoleRecord,
+  type PermissionRecord,
+  type PublicUser,
+  type OAuthAccount,
+  type RotatedRefresh,
+} from "./storage/types.js";

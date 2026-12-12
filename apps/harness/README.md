@@ -17,7 +17,7 @@ See [features.md](./features.md) for the UI feature inventory and [feature.md](.
 
 ## Current limitations
 
-This package is a frontend prototype. It does not call model APIs, execute terminal commands, load a real repository, browse websites, upload/process documents, connect MCP servers, or persist run or memory data. Auth uses next-auth + `apps/auth-server`. Normal register/login issue JWT access + refresh stored in cookies. OAuth uses next-auth. Provider and endpoint fields are local UI state. The `/workspace` gate is a temporary browser-session mock, not a security boundary. A standalone auth server lives in `apps/auth-server`.
+This package is a frontend prototype. It does not call model APIs, execute terminal commands, load a real repository, browse websites, upload/process documents, connect MCP servers, or persist run or memory data. Auth uses next-auth + `apps/auth-server`. Normal register/login issue JWT access + refresh stored in cookies. OAuth uses next-auth. Provider and endpoint fields are local UI state. `/workspace` requires a next-auth session and `workspace:read`, checked on the server. Admin access lives at `/admin/access`. A standalone auth server lives in `apps/auth-server`.
 
 ## Run locally
 

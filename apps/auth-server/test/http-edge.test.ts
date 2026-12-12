@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { createAuthServer } from "../src/server.js";
-import { UserStore } from "../src/users.js";
+import { MemoryStorage } from "../src/storage/memory-rbac.js";
 
 interface Context {
   server: Server;
@@ -13,7 +13,7 @@ interface Context {
 }
 
 async function start(): Promise<Context> {
-  const app = createAuthServer({ store: new UserStore(), jwtSecret: "test-secret" });
+  const app = createAuthServer({ storage: new MemoryStorage(), jwtSecret: "test-secret" });
   const server = await new Promise<Server>((resolve) => {
     const listening = app.listen(0, "127.0.0.1", () => resolve(listening));
   });
@@ -138,7 +138,7 @@ test("CORS preflight is answered without authentication", async () => {
     });
     assert.equal(response.status, 204);
     assert.equal(response.headers.get("access-control-allow-origin"), "http://localhost:3000");
-    assert.equal(response.headers.get("access-control-allow-methods"), "GET, POST, OPTIONS");
+    assert.equal(response.headers.get("access-control-allow-methods"), "GET, POST, PUT, OPTIONS");
     assert.equal(response.headers.get("access-control-allow-headers"), "Content-Type, Authorization, X-OAuth-Secret");
   } finally {
     await stop(ctx.server);

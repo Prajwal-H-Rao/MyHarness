@@ -1,0 +1,20 @@
+# Local development services. Loopback only. Named volume for data.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: harness
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-harness-dev}
+      POSTGRES_DB: harness_auth
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - harness_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U harness -d harness_auth"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  harness_pgdata:

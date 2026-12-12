@@ -1,19 +1,18 @@
 // Environment loading and resolved settings.
 
 import { readFileSync } from "node:fs";
-import { UserStore } from "./users.js";
-import { RefreshStore } from "./refresh.js";
+import { MemoryStorage } from "./storage/memory-rbac.js";
+import type { Storage } from "./storage/types.js";
 
 /** Development JWT secret. Rejected in production. */
 export const DEV_JWT_SECRET = "dev-only-insecure-secret-change-me";
 
-/** Default values. */
 export const DEFAULT_TOKEN_TTL_SECONDS = 3600;
 export const DEFAULT_REFRESH_TTL_SECONDS = 86400;
 
 /** Resolved runtime settings. */
 export interface AuthConfig {
-  store: UserStore;
+  storage: Storage;
   jwtSecret: string;
   tokenTtlSeconds: number;
   refreshTtlSeconds: number;
@@ -21,13 +20,12 @@ export interface AuthConfig {
   audience?: string;
   oauthSecret: string;
   corsOrigin: string;
-  refreshStore: RefreshStore;
   nodeEnv: string;
 }
 
 /** Options for `createAuthServer`. */
 export interface AuthServerOptions {
-  store?: UserStore;
+  storage?: Storage;
   jwtSecret?: string;
   tokenTtlSeconds?: number;
   refreshTtlSeconds?: number;
@@ -35,7 +33,6 @@ export interface AuthServerOptions {
   audience?: string;
   oauthSecret?: string;
   corsOrigin?: string;
-  refreshStore?: RefreshStore;
   nodeEnv?: string;
 }
 
@@ -69,7 +66,7 @@ function positiveInt(raw: string | undefined, fallback: number): number {
   return Number.isFinite(value) && value > 0 ? Math.floor(value) : fallback;
 }
 
-/** Resolve settings from options and environment. Throws on an insecure production setup. */
+/** Resolve settings from options and environment. */
 export function resolveConfig(options: AuthServerOptions = {}): AuthConfig {
   const nodeEnv = options.nodeEnv ?? process.env.NODE_ENV ?? "development";
   const jwtSecret = options.jwtSecret ?? process.env.AUTH_JWT_SECRET ?? DEV_JWT_SECRET;
@@ -85,15 +82,16 @@ export function resolveConfig(options: AuthServerOptions = {}): AuthConfig {
   }
 
   return {
-    store: options.store ?? new UserStore(),
+    storage: options.storage ?? new MemoryStorage(),
     jwtSecret,
-    tokenTtlSeconds: options.tokenTtlSeconds ?? positiveInt(process.env.AUTH_TOKEN_TTL_SECONDS, DEFAULT_TOKEN_TTL_SECONDS),
-    refreshTtlSeconds: options.refreshTtlSeconds ?? positiveInt(process.env.AUTH_REFRESH_TOKEN_TTL_SECONDS, DEFAULT_REFRESH_TTL_SECONDS),
+    tokenTtlSeconds:
+      options.tokenTtlSeconds ?? positiveInt(process.env.AUTH_TOKEN_TTL_SECONDS, DEFAULT_TOKEN_TTL_SECONDS),
+    refreshTtlSeconds:
+      options.refreshTtlSeconds ?? positiveInt(process.env.AUTH_REFRESH_TOKEN_TTL_SECONDS, DEFAULT_REFRESH_TTL_SECONDS),
     issuer: options.issuer ?? process.env.AUTH_JWT_ISSUER,
     audience: options.audience ?? process.env.AUTH_JWT_AUDIENCE,
     oauthSecret: options.oauthSecret ?? process.env.AUTH_OAUTH_SECRET ?? "",
     corsOrigin: options.corsOrigin ?? process.env.AUTH_CORS_ORIGIN ?? "http://localhost:3000",
-    refreshStore: options.refreshStore ?? new RefreshStore(),
     nodeEnv,
   };
 }

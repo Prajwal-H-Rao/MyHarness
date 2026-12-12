@@ -1,6 +1,6 @@
 # Harness UI features
 
-This package is the front-end scaffold. Backend-dependent actions are shown as pending or local UI state; no browser automation, model call, upload, or database write is made. Separate backends exist: `apps/auth-server` (Express auth) and `apps/llm-server` (Express LLM + context). OAuth uses next-auth + `apps/auth-server`. `apps/llm-server` is not wired to agent runs. `/workspace` is a mock.
+This package is the front-end scaffold. Backend-dependent actions are shown as pending or local UI state; no browser automation, model call, upload, or database write is made. Separate backends exist: `apps/auth-server` (Express auth) and `apps/llm-server` (Express LLM + context). OAuth uses next-auth + `apps/auth-server`. `apps/llm-server` is not wired to agent runs. `/workspace` is authorized server-side.
 Jest overwrites `test-report.html` after every run, and GitHub Actions publishes that report as a workflow artifact.
 
 ## Workspace
@@ -18,9 +18,9 @@ Jest overwrites `test-report.html` after every run, and GitHub Actions publishes
 - The light-themed landing page at `/` uses a subtle animated background and links to login, signup, and the workspace preview.
 - Login and signup pages use light theme only and include email/password forms and Google/GitHub OAuth entry points with distinct, translucent provider styling.
 - OAuth uses next-auth. On success, next-auth passes a verified profile to `apps/auth-server` `POST /auth/oauth`, which issues JWT access + refresh. Normal login/register call `apps/auth-server`. Real signing, registration, authorization, JWT access + refresh live in `apps/auth-server`.
-- `/workspace` shows a temporary browser-session gate before the workbench. This is not a security boundary.
-- TODO: Replace the mock workspace gate with server-enforced authentication and authorization before connecting real user data. `apps/auth-server`.
-- The existing workbench is available at `/workspace` after mock access is granted.
+- `/workspace` requires a next-auth session and `workspace:read`, checked on the server before the workbench renders.
+- Access management UI at `/admin/access`. Requires `auth:admin`.
+- The workbench at `/workspace` renders after the server checks the session and `workspace:read`.
 
 ## Agents and tasks
 

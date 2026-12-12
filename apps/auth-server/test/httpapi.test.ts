@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { createAuthServer } from "../src/server.js";
-import { UserStore } from "../src/users.js";
+import { MemoryStorage } from "../src/storage/memory-rbac.js";
 
 const SECRET = "test-secret";
 
@@ -16,7 +16,7 @@ interface Ctx {
 
 async function start(options: { oauthSecret?: string } = {}): Promise<Ctx> {
   const app = createAuthServer({
-    store: new UserStore(),
+    storage: new MemoryStorage(),
     jwtSecret: SECRET,
     oauthSecret: options.oauthSecret,
   });

@@ -2,6 +2,8 @@
 
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { AuthError, invalidToken } from "./errors.js";
+import { authError } from "./email.js";
+import { StorageError } from "./storage/types.js";
 
 /** Extract a Bearer token. Throws invalid_token when absent or malformed. */
 export function extractBearerToken(req: Request): string {
@@ -29,7 +31,7 @@ export function optionalBearerToken(req: Request): string | undefined {
 export function cors(origin: string): RequestHandler {
   return (req, res, next) => {
     res.setHeader("Access-Control-Allow-Origin", origin);
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-OAuth-Secret");
     res.setHeader("Vary", "Origin");
     if (req.method === "OPTIONS") {
@@ -49,6 +51,11 @@ export function sendError(res: Response, status: number, code: string, message: 
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
   if (err instanceof AuthError) {
     sendError(res, err.status, err.code, err.message);
+    return;
+  }
+  if (err instanceof StorageError) {
+    const mapped = authError(err.kind, err.message);
+    sendError(res, mapped.status, mapped.code, mapped.message);
     return;
   }
   // express.json errors.
@@ -81,7 +88,7 @@ export class KnownRoutes {
   /** Final middleware. JSON 405 for known paths, JSON 404 otherwise. */
   handler(): RequestHandler {
     return (req, res) => {
-      const allowed = this.methods.get(req.path);
+      const allowed = this.allowedFor(req.path);
       if (allowed !== undefined) {
         const allow = allowed.includes("GET") ? [...allowed, "HEAD"] : allowed;
         res.setHeader("Allow", allow.join(", "));
@@ -90,5 +97,25 @@ export class KnownRoutes {
       }
       sendError(res, 404, "not_found", "not found");
     };
+  }
+
+  /** Methods for a concrete path. Matches `/x/:id` templates. */
+  private allowedFor(path: string): string[] | undefined {
+    const exact = this.methods.get(path);
+    if (exact !== undefined) {
+      return exact;
+    }
+    const actual = path.split("/");
+    for (const [template, methods] of this.methods) {
+      const segments = template.split("/");
+      if (segments.length !== actual.length) {
+        continue;
+      }
+      const matches = segments.every((seg, i) => (seg.startsWith(":") ? actual[i] !== "" : seg === actual[i]));
+      if (matches) {
+        return methods;
+      }
+    }
+    return undefined;
   }
 }

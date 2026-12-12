@@ -13,7 +13,8 @@ export type AuthErrorCode =
   | "not_found"
   | "method_not_allowed"
   | "payload_too_large"
-  | "invalid_refresh_token";
+  | "invalid_refresh_token"
+  | "role_exists";
 
 /** Error with an HTTP status and a stable code. */
 export class AuthError extends Error {

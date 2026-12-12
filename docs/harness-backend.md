@@ -10,7 +10,7 @@ The harness package `apps/harness` is a **frontend prototype**. No harness backe
 - `apps/auth-server` — Node.js + Express + TypeScript. Token signing, registration, authorization. See [auth-server.md](./auth-server.md). 
 - `apps/llm-server` — Node.js + Express + TypeScript. LLM API calls, context handling, context connectors, local LLM connector. All through `apps/auth-server`. 
 
-OAuth uses next-auth + `apps/auth-server`. `apps/llm-server` is not wired to agent runs. `/workspace` is a mock. 
+OAuth uses next-auth + `apps/auth-server`. `apps/llm-server` is not wired to agent runs. `/workspace` is authorized server-side. 
 
 features.md is UI feature inventory. `apps/harness/features.md`. Harness backend requirements are below. 
 
@@ -24,7 +24,7 @@ Original table location `apps/harness/feature.md`. Consolidated here.
 
 | Feature | UI foundation | Backend services needed | Status |
 | --- | --- | --- | --- |
-| Authentication and workspace access | Landing, login/signup forms, Google/GitHub OAuth buttons, temporary `/workspace` gate | Identity service. `apps/auth-server` provides token signing, registration, authorization, `POST /auth/oauth`, JWT access + refresh + rotation + revocation. OAuth provider + state/CSRF done by next-auth. Still needed: Google+GitHub OAuth app credentials, harness session storage, server-side authorization on harness workspace/API requests, replace mock gate. | `apps/auth-server`. `apps/auth-server`. next-auth. |
+| Authentication and workspace access | Landing, login/signup forms, Google/GitHub OAuth buttons, `/workspace` session + workspace:read gate | Identity service. `apps/auth-server` provides token signing, registration, authorization, `POST /auth/oauth`, JWT access + refresh + rotation + revocation. OAuth provider + state/CSRF done by next-auth. Still needed: Google+GitHub OAuth app credentials. Workspace and admin pages check the session and permissions server-side. | `apps/auth-server`. next-auth. |
 | Repository tree and GitHub navigation | Sample repository tree, local/remote branch indicators, branch selector | GitHub App or OAuth; repository/branch/tree/blob APIs; permission checks; server-side token storage + refresh. GitHub UI scope = repository-tree navigation. | Not connected. |
 | Editor, files, and search | Monaco, sample contents, file tree, file-name + in-file search | Workspace filesystem or Git-backed workspace; authorized file read/write/save + diff APIs; search/index service. Persist changes. Explicit conflict/error. | Not connected. |
 | Terminal and tmux-style sessions | xterm, session UI | Isolated workspace runtime; PTY over WebSocket; process/session manager; output buffering; resource limits; command permissions; cleanup. Not arbitrary commands in web server. | Not connected. |

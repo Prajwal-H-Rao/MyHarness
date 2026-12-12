@@ -6,9 +6,8 @@ import assert from "node:assert/strict";
 import { signJwt, verifyJwt, base64urlEncode } from "../src/jwt.js";
 import { hashPassword, verifyPassword, validatePassword } from "../src/password.js";
 import { authorize, can, hasRole } from "../src/authorization.js";
-import { RefreshStore, RefreshError } from "../src/refresh.js";
+import { MemoryStorage } from "../src/storage/memory-rbac.js";
 import { AuthError } from "../src/errors.js";
-import { parseRoles } from "../src/roles.js";
 
 const SECRET = "test-secret";
 
@@ -122,32 +121,24 @@ test("authorize rejects missing role or permission", () => {
   assert.throws(() => authorize(["user"], { permission: "auth:admin" }), AuthError);
 });
 
-test("parseRoles normalizes and drops unknown", () => {
-  assert.deepEqual(parseRoles([" Admin ", "user", "", "superuser", null, 3]), ["admin", "user"]);
-  assert.deepEqual(parseRoles("ADMIN"), ["admin"]);
-  assert.deepEqual(parseRoles("garbage"), []);
-  assert.deepEqual(parseRoles({}), []);
-});
 
-// Refresh.
 
-test("refresh rotates and detects reuse", () => {
-  const store = new RefreshStore();
-  const first = store.issue("user-1", 3600);
-  const rotated = store.rotate(first, 3600);
+test("refresh rotates and detects reuse", async () => {
+  const store = new MemoryStorage();
+  const first = await store.issueRefresh("user-1", 3600);
+  const rotated = await store.rotateRefresh(first, 3600);
   assert.equal(rotated.userId, "user-1");
   assert.notEqual(rotated.refreshToken, first);
-  // Reuse of the old token revokes the family.
-  assert.throws(() => store.rotate(first, 3600), RefreshError);
-  assert.throws(() => store.rotate(rotated.refreshToken, 3600), RefreshError);
+  await assert.rejects(() => store.rotateRefresh(first, 3600));
+  await assert.rejects(() => store.rotateRefresh(rotated.refreshToken, 3600));
 });
 
-test("refresh expiry and logout all", () => {
-  const store = new RefreshStore();
-  const expired = store.issue("u", -1);
-  assert.throws(() => store.rotate(expired, 3600), RefreshError);
-  const token = store.issue("u", 3600);
-  store.revokeAllForUser("u");
-  assert.throws(() => store.rotate(token, 3600), RefreshError);
-  assert.equal(store.activeForUser("u"), 0);
+test("refresh expiry and logout all", async () => {
+  const store = new MemoryStorage();
+  const expired = await store.issueRefresh("u", -1);
+  await assert.rejects(() => store.rotateRefresh(expired, 3600));
+  const token = await store.issueRefresh("u", 3600);
+  await store.revokeAllRefresh("u");
+  await assert.rejects(() => store.rotateRefresh(token, 3600));
+  assert.equal(await store.activeRefreshForUser("u"), 0);
 });

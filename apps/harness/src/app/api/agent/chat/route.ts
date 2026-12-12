@@ -13,9 +13,13 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   // Read apps/auth-server access token from the encrypted HttpOnly session cookie.
+  const secureCookie =
+    req.headers.get("x-forwarded-proto") === "https" ||
+    (process.env.AUTH_URL ?? "").startsWith("https://");
   const token = await getToken({
     req,
     secret: process.env.AUTH_SECRET,
+    secureCookie,
   });
   const accessToken = (token as { accessToken?: string } | null)?.accessToken;
   if (!accessToken) {

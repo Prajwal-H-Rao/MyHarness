@@ -1,13 +1,12 @@
 // Express auth server. Signing, registration, authorization, refresh, OAuth token exchange.
 
-import express, { type Express, type Request, type RequestHandler, type Response } from "express";
-import { resolveConfig, type AuthConfig, type AuthServerOptions } from "./config.js";
+import express, { type Express, type Request, type RequestHandler } from "express";
+import { resolveConfig, type AuthServerOptions } from "./config.js";
 import { AuthError } from "./errors.js";
-import { authorize } from "./authorization.js";
+import { hasRole, PERMISSIONS } from "./authorization.js";
 import { signJwt, verifyJwt } from "./jwt.js";
-import { RefreshError } from "./refresh.js";
-import { toPublicUser } from "./users.js";
-import type { JwtClaims, StoredUser } from "./types.js";
+import { toPublicUser, type Storage, type UserRecord } from "./storage/types.js";
+import { registerAdminRoutes } from "./admin.js";
 import {
   KnownRoutes,
   cors,
@@ -27,7 +26,6 @@ export interface TokenResponse {
 }
 
 function bodyObject(body: unknown): Record<string, unknown> {
-  // No body or JSON null means an empty object.
   if (body === undefined || body === null) {
     return {};
   }
@@ -49,45 +47,41 @@ function boolField(body: Record<string, unknown>, key: string): boolean {
 /** Build the auth Express app. */
 export function createAuthServer(options: AuthServerOptions = {}): Express {
   const config = resolveConfig(options);
+  const storage: Storage = config.storage;
   const app = express();
   const known = new KnownRoutes();
   app.disable("x-powered-by");
   app.use(cors(config.corsOrigin));
   app.use(express.json({ limit: "64kb" }));
 
-  const route = (method: "get" | "post", path: string, handler: RequestHandler): void => {
+  const route = (method: "get" | "post" | "put", path: string, handler: RequestHandler): void => {
     known.add(path, method.toUpperCase());
     app[method](path, handler);
   };
 
   const verifyOptions = () => ({ issuer: config.issuer, audience: config.audience });
 
-  const issueToken = (user: StoredUser): string =>
+  const issueToken = (user: UserRecord): string =>
     signJwt(
-      {
-        sub: user.id,
-        email: user.email,
-        name: user.name,
-        roles: [...user.roles],
-      } satisfies JwtClaims,
+      { sub: user.id, email: user.email, name: user.name, roles: [...user.roles] },
       config.jwtSecret,
       { expiresInSeconds: config.tokenTtlSeconds, issuer: config.issuer, audience: config.audience },
     );
 
-  const issueTokens = (user: StoredUser): TokenResponse => ({
+  const issueTokens = async (user: UserRecord): Promise<TokenResponse> => ({
     user: toPublicUser(user),
     accessToken: issueToken(user),
-    refreshToken: config.refreshStore.issue(user.id, config.refreshTtlSeconds),
+    refreshToken: await storage.issueRefresh(user.id, config.refreshTtlSeconds),
     tokenType: "Bearer",
     expiresIn: config.tokenTtlSeconds,
   });
 
-  const authenticate = async (req: Request): Promise<StoredUser> => {
-    const token = extractBearerToken(req);
-    const claims = verifyJwt(token, config.jwtSecret, verifyOptions());
-    const user = await config.store.findById(claims.sub);
-    if (user === undefined) {
-      throw new AuthError("invalid_token", "user no longer exists", 401);
+  const authenticate = async (req: Request): Promise<UserRecord> => {
+    const claims = verifyJwt(extractBearerToken(req), config.jwtSecret, verifyOptions());
+    const user = await storage.findById(claims.sub);
+    // Disabled and missing accounts cannot authenticate.
+    if (user === undefined || user.disabledAt !== undefined) {
+      throw new AuthError("invalid_token", "user is unavailable", 401);
     }
     return user;
   };
@@ -98,26 +92,21 @@ export function createAuthServer(options: AuthServerOptions = {}): Express {
 
   route("post", "/auth/register", async (req, res) => {
     const body = bodyObject(req.body);
-    // Extra fields, including roles, are ignored.
-    const user = await config.store.register({
+    const user = await storage.register({
       email: stringField(body, "email"),
       password: stringField(body, "password"),
       name: stringField(body, "name"),
     });
-    const stored = await config.store.findById(user.id);
-    if (stored === undefined) {
-      throw new AuthError("user_not_found", "user not found", 404);
-    }
-    res.status(201).json(issueTokens(stored));
+    res.status(201).json(await issueTokens(user));
   });
 
   route("post", "/auth/login", async (req, res) => {
     const body = bodyObject(req.body);
-    const user = await config.store.verifyCredentials(
+    const user = await storage.verifyCredentials(
       stringField(body, "email"),
       stringField(body, "password"),
     );
-    res.json(issueTokens(user));
+    res.json(await issueTokens(user));
   });
 
   route("get", "/auth/me", async (req, res) => {
@@ -132,9 +121,9 @@ export function createAuthServer(options: AuthServerOptions = {}): Express {
       token = extractBearerToken(req);
     }
     const claims = verifyJwt(token, config.jwtSecret, verifyOptions());
-    // Reject a validly signed token for a missing user.
-    if ((await config.store.findById(claims.sub)) === undefined) {
-      throw new AuthError("invalid_token", "user no longer exists", 401);
+    const user = await storage.findById(claims.sub);
+    if (user === undefined || user.disabledAt !== undefined) {
+      throw new AuthError("invalid_token", "user is unavailable", 401);
     }
     res.json({ valid: true, claims });
   });
@@ -142,10 +131,15 @@ export function createAuthServer(options: AuthServerOptions = {}): Express {
   route("post", "/auth/authorize", async (req, res) => {
     const user = await authenticate(req);
     const body = bodyObject(req.body);
-    authorize(user.roles, {
-      role: stringField(body, "role"),
-      permission: stringField(body, "permission"),
-    });
+    const role = stringField(body, "role");
+    const permission = stringField(body, "permission");
+    // Check current roles and grants from storage. Not stale JWT claims.
+    if (role !== "" && !hasRole(user.roles, role)) {
+      throw new AuthError("forbidden", `role required: ${role}`, 403);
+    }
+    if (permission !== "" && !(await storage.hasPermission(user.roles, permission))) {
+      throw new AuthError("forbidden", `permission required: ${permission}`, 403);
+    }
     res.json({ authorized: true, user: toPublicUser(user) });
   });
 
@@ -155,17 +149,9 @@ export function createAuthServer(options: AuthServerOptions = {}): Express {
     if (token === "") {
       throw new AuthError("invalid_input", "refreshToken is required", 400);
     }
-    let rotated: { userId: string; refreshToken: string };
-    try {
-      rotated = config.refreshStore.rotate(token, config.refreshTtlSeconds);
-    } catch (error) {
-      if (error instanceof RefreshError) {
-        throw new AuthError("invalid_refresh_token", "invalid refresh token", 401);
-      }
-      throw error;
-    }
-    const user = await config.store.findById(rotated.userId);
-    if (user === undefined) {
+    const rotated = await storage.rotateRefresh(token, config.refreshTtlSeconds);
+    const user = await storage.findById(rotated.userId);
+    if (user === undefined || user.disabledAt !== undefined) {
       throw new AuthError("invalid_refresh_token", "invalid refresh token", 401);
     }
     res.json({
@@ -178,16 +164,16 @@ export function createAuthServer(options: AuthServerOptions = {}): Express {
   });
 
   route("post", "/auth/logout", async (req, res) => {
-    const body = bodyObject(req.body ?? {});
+    const body = bodyObject(req.body);
     const token = stringField(body, "refreshToken");
     if (token !== "") {
-      config.refreshStore.revoke(token);
+      await storage.revokeRefresh(token);
     }
     const bearer = optionalBearerToken(req);
     if (bearer !== undefined && boolField(body, "all")) {
       try {
         const claims = verifyJwt(bearer, config.jwtSecret, verifyOptions());
-        config.refreshStore.revokeAllForUser(claims.sub);
+        await storage.revokeAllRefresh(claims.sub);
       } catch {
         // Invalid access token. Still revoke the refresh token above.
       }
@@ -215,16 +201,23 @@ export function createAuthServer(options: AuthServerOptions = {}): Express {
     if (profile.provider === "" || profile.providerUserId === "") {
       throw new AuthError("invalid_input", "provider and providerUserId are required", 400);
     }
-    const user = await config.store.oauthLogin(profile);
-    res.json(issueTokens(user));
+    const user = await storage.oauthLogin(profile);
+    // A disabled account cannot authenticate, even through OAuth.
+    if (user.disabledAt !== undefined) {
+      throw new AuthError("invalid_token", "user is unavailable", 401);
+    }
+    res.json(await issueTokens(user));
   });
+
+  // Admin access management. Requires auth:admin.
+  registerAdminRoutes(route, storage, authenticate);
 
   app.use(known.handler());
   app.use(errorHandler);
   return app;
 }
 
-/** Constant-time string compare. Length leak is acceptable for a shared secret. */
+/** Constant-time string compare. */
 export function constantTimeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) {
     return false;
@@ -236,9 +229,5 @@ export function constantTimeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-/** Attach the resolved config. Used by main. */
-export function configFor(options: AuthServerOptions = {}): AuthConfig {
-  return resolveConfig(options);
-}
-
-export type { Response };
+/** Permission used by admin routes. */
+export const ADMIN_PERMISSION = PERMISSIONS.authAdmin;

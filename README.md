@@ -19,6 +19,16 @@ MyHarness is a monorepo. One git repo. npm workspaces manage every package.
 - Root `package.json` — npm workspace list and shared scripts.
 - `.github/` — CI workflows and agent guidance.
 
+## Local services
+
+PostgreSQL for the auth server:
+
+```bash
+docker compose up -d postgres
+```
+
+Then set `DATABASE_URL` in `apps/auth-server/.env`. See `docker-compose.yml`.
+
 ## Requirements
 
 Node.js 20.9 or newer. Node 22 recommended.

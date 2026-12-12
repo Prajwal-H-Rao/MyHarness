@@ -4,7 +4,7 @@ Consolidated documentation for `apps/auth-server`.
 
 Standalone auth server. **Node.js + Express 5. TypeScript.** 
 
-Package `@myharness/auth-server`. Runtime dependencies: Express, jsonwebtoken. Password hashing: bcryptjs. Everything else uses Node built-ins (`node:crypto`, `node:fs`). 
+Package `@myharness/auth-server`. Runtime dependencies: Express, jsonwebtoken, pg.  Password hashing: bcryptjs. Everything else uses Node built-ins (`node:crypto`, `node:fs`). 
 
 In the monorepo, auth backend = `apps/auth-server`. 
 
@@ -22,7 +22,7 @@ Used by `apps/llm-server` and any caller. Satisfies part of harness feature `Aut
 
 - `apps/auth-server` provides token signing, registration, and authorization. 
 - `apps/llm-server` calls `apps/auth-server` `POST /auth/authorize`. 
-- `apps/harness` uses next-auth + `apps/auth-server`. `apps/llm-server` uses access tokens. `/workspace` is a temporary browser-session mock, not a security boundary. 
+- `apps/harness` uses next-auth + `apps/auth-server`. `apps/llm-server` uses access tokens. `/workspace` requires a session and `workspace:read` on the server. 
 
 ## Token storage (secure)
 
@@ -46,12 +46,12 @@ Used by `apps/llm-server` and any caller. Satisfies part of harness feature `Aut
 Not provided here. 
 
 - Google + GitHub OAuth client credentials. Registered in next-auth (`AUTH_GOOGLE_ID/SECRET`, `AUTH_GITHUB_ID/SECRET`). `AUTH_SECRET`. 
-- `apps/llm-server` agent endpoints use tokens. Harness `apps/harness` uses next-auth + `POST /auth/oauth`. `apps/llm-server` is not wired to agent runs. Server-side authorization on harness workspace APIs. `/workspace` is a mock. 
-- Replace the mock `/workspace` gate before storing user data. 
+- `apps/llm-server` agent endpoints use tokens. Harness `apps/harness` uses next-auth + `POST /auth/oauth`. `apps/llm-server` is not wired to agent runs. Workspace and admin pages are authorized server-side. 
+- `/workspace` now requires a server-side session and `workspace:read`. 
 - Harness session storage. Where to store tokens in browser. 
 - Access-token revocation. `logout all`. 
 - Secret storage and rotation. `AUTH_JWT_SECRET`. 
-- Role assignment. No HTTP endpoint creates `admin`. `admin` must be set out-of-band. 
+- Role assignment. No HTTP endpoint creates `admin`. Use the bootstrap CLI or the admin UI. 
 
 ## Layout
 
@@ -59,9 +59,6 @@ Not provided here.
 - `src/jwt.ts` — JWT HS256 sign and verify with `jsonwebtoken`. 
 - `src/password.ts` — bcryptjs hashing. Legacy PBKDF2 verify. 
 - `src/authorization.ts` — roles and permissions. 
-- `src/users.ts` — user store. In-memory or JSON file. Atomic save. 
-- `src/roles.ts` — lenient role parsing. 
-- `src/refresh.ts` — refresh rotation and reuse detection. 
 - `src/server.ts` — Express routes. 
 - `src/middleware.ts` — CORS, JSON errors, Bearer, 404/405. 
 
@@ -85,7 +82,7 @@ Environment variables.
 - `AUTH_CORS_ORIGIN` — CORS origin for browser calls. Default `http://localhost:3000`. 
 - `AUTH_JWT_ISSUER` — optional `iss` claim and required issuer on verify. 
 - `AUTH_JWT_AUDIENCE` — optional `aud` claim and required audience on verify. 
-- `AUTH_USER_STORE_PATH` — optional JSON file for user persistence. In-memory when unset. 
+- `DATABASE_URL` — PostgreSQL connection string. In-memory storage when unset (dev only). 
 - `AUTH_HOST` — listen host. Default `0.0.0.0`. 
 - `PORT` or `AUTH_PORT` — listen port. Default `4000`. 
 - `NODE_ENV` — `production` requires `AUTH_JWT_SECRET`. 
@@ -124,14 +121,49 @@ Errors. `400`. `401`. `403`. `404`. `405`. `409`. JSON shape. `404` `not_found`.
 - Default role permissions in `DEFAULT_ROLE_PERMISSIONS`. `user` gets `workspace:read`, `workspace:write`, `agents:run`, `llm:call`, `context:read`, `context:write`. `admin` adds `users:read`, `users:write`, `auth:admin`. 
 - `authorize(roles, { role, permission })`. Both checks apply when both are set. 
 
-## User store
+## Storage and database
 
-- `UserStore`. `load()`. `save()`. Atomic write with a unique temp file. 
-- In-memory when no `AUTH_USER_STORE_PATH`. JSON file otherwise. `AUTH_USER_STORE_PATH`. 
-- `node:fs/promises` `mkdir`, `writeFile`, `rename`, `chmod`. Atomic. `0600`. Serialized saves. 
-- Concurrency safe. No lost users. Lock order safe. 
-- `Load`. Missing file starts empty. `[]` empty. `null` empty. Skips null. Normalizes email. Rejects invalid email. Rejects empty `id`. Rejects empty `passwordHash`. Keeps first duplicate id. Keeps first duplicate email. Defaults empty `roles` to `user`. `users.parseRoles`. Lenient roles. Trim + lowercase. Drop empty + unknown. `roles` wrong type not fatal. 
-- No plaintext password. `passwordHash` never returned. No secret in error or log. 
+- PostgreSQL when `DATABASE_URL` is set. In-memory adapter otherwise. Tests use in-memory.
+- Only refresh-token hashes are stored. Raw refresh tokens are never persisted. Passwords are bcrypt hashes.
+- Migrations run on auth-server startup. Ordered `.sql` files in `apps/auth-server/migrations/`. Recorded in `schema_migrations`. Each file runs in one transaction.
+- Schema. `users`. `oauth_accounts`. `roles`. `permissions`. `user_roles`. `role_permissions`. `refresh_tokens`. `schema_migrations`.
+- `users` has a unique partial index on `lower(email)` when email is present. OAuth-only users can have no email or password hash. `disabled_at` blocks authentication.
+- `oauth_accounts` has primary key `(provider, provider_account_id)`. One user can hold many provider identities. Foreign key to users with cascade.
+- `roles` and `permissions` are seeded. `user` and `admin` role names are stable. The permission catalog is fixed. The UI cannot create arbitrary permission keys.
+- `user_roles` and `role_permissions` are the assignment and grant tables. Changes apply to the next authorization check.
+- `refresh_tokens` keyed by SHA-256 `token_hash`. Has `family_id`, `revoked_at`, and self-FK `replaced_by`. Rotation locks the row in a transaction. Replay revokes the family.
+- Docker Compose at the repo root runs PostgreSQL bound to loopback with a named volume:
+
+```bash
+docker compose up -d postgres
+export DATABASE_URL=postgres://harness:harness-dev@localhost:5432/harness_auth
+```
+
+- First admin. One-time CLI. It refuses when an admin exists. It prompts for details. The password is never a shell argument:
+
+```bash
+cd apps/auth-server
+npm run bootstrap:admin
+```
+
+## Admin API
+
+All require `auth:admin`. All read current grants from storage.
+
+- `GET /admin/users` - list users.
+- `PUT /admin/users/:id/roles` - body `{ roles }`. Refuses to remove the last administrator.
+- `PUT /admin/users/:id/disabled` - body `{ disabled }`. Refuses to disable the last administrator.
+- `GET /admin/roles` - roles and grants.
+- `GET /admin/permissions` - permission catalog.
+- `POST /admin/roles` - body `{ name, description }`.
+- `PUT /admin/roles/:name` - body `{ description }`.
+- `PUT /admin/roles/:name/permissions` - body `{ permissions }`.
+
+## User records
+
+- No plaintext password. `passwordHash` never returned. No secret in error or log.
+- Disabled accounts cannot log in or authorize.
+- Authorization reads roles and grants from storage. Not only JWT claims. Disabling or a grant change applies to the next request.
 
 ## Tests
 

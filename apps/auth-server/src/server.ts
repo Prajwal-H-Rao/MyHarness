@@ -27,7 +27,11 @@ export interface TokenResponse {
 }
 
 function bodyObject(body: unknown): Record<string, unknown> {
-  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+  // No body or JSON null means an empty object.
+  if (body === undefined || body === null) {
+    return {};
+  }
+  if (typeof body !== "object" || Array.isArray(body)) {
     throw new AuthError("invalid_input", "Request body must be a JSON object", 400);
   }
   return body as Record<string, unknown>;

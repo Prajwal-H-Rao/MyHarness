@@ -75,6 +75,13 @@ test("missing subject rejected", () => {
   assert.throws(() => verifyJwt(token, SECRET), AuthError);
 });
 
+test("nowSeconds zero is rejected", () => {
+  assert.throws(() => signJwt({ sub: "u" }, SECRET, { nowSeconds: 0 }), /non-zero/);
+  assert.throws(() => signJwt({ sub: "u" }, SECRET, { nowSeconds: Number.NaN }), /non-zero|finite/);
+  const token = signJwt({ sub: "u" }, SECRET, { expiresInSeconds: 60 });
+  assert.throws(() => verifyJwt(token, SECRET, { nowSeconds: 0 }), /non-zero/);
+});
+
 // Password.
 
 test("hash then verify", async () => {

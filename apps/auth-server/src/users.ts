@@ -173,7 +173,6 @@ export class UserStore {
     const name =
       typeof input.name === "string" && input.name.trim().length > 0 ? input.name.trim() : email;
 
-    // Hash first. Then check + insert without yielding. No duplicate race.
     const passwordHash = await hashPassword(input.password);
 
     if (this.findByEmailSync(email) !== undefined) {
@@ -218,7 +217,6 @@ export class UserStore {
       throw new AuthError("invalid_credentials", "email or password is incorrect", 401);
     }
     if (needsRehash(user.passwordHash)) {
-      // Upgrade legacy hashes on successful login.
       user.passwordHash = await hashPassword(password);
       await this.save();
     }
@@ -238,7 +236,6 @@ export class UserStore {
         email = ""; // Optional for OAuth. Drop invalid.
       }
     }
-    // Only a verified email may link to an existing account.
     if (!profile.emailVerified) {
       email = "";
     }
@@ -249,13 +246,11 @@ export class UserStore {
           ? email
           : profile.providerUserId;
 
-    // Existing OAuth account.
     for (const user of this.users.values()) {
       if (user.oauthProvider === profile.provider && user.oauthId === profile.providerUserId) {
         return cloneUser(user);
       }
     }
-    // Link to an existing account by verified email.
     if (email !== "") {
       const existing = this.findByEmailSync(email);
       if (existing !== undefined) {
@@ -267,7 +262,6 @@ export class UserStore {
         return cloneUser(existing);
       }
     }
-    // New OAuth-only account. No password.
     const user: StoredUser = {
       id: randomBytes(16).toString("hex"),
       email,

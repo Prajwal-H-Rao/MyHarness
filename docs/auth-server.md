@@ -4,7 +4,7 @@ Consolidated documentation for `apps/auth-server`.
 
 Standalone auth server. **Node.js + Express 5. TypeScript.** 
 
-Package `@myharness/auth-server`. Runtime dependency: Express. Password hashing: bcryptjs. Everything else uses Node built-ins (`node:crypto`, `node:fs`, `node:http`). 
+Package `@myharness/auth-server`. Runtime dependencies: Express, jsonwebtoken. Password hashing: bcryptjs. Everything else uses Node built-ins (`node:crypto`, `node:fs`). 
 
 In the monorepo, auth backend = `apps/auth-server`. 
 
@@ -12,7 +12,7 @@ In the monorepo, auth backend = `apps/auth-server`.
 
 Three jobs. 
 
-1. **Signing.** Issues signed tokens. Verifies signed tokens. JWT with HS256 (HMAC-SHA256). No external key store. `node:crypto`. 
+1. **Signing.** Issues signed tokens. Verifies signed tokens. JWT with HS256 (HMAC-SHA256). No external key store. `jsonwebtoken`. 
 2. **Registration.** Creates accounts. Hashes passwords with bcryptjs (SHA-256 pre-hash, cost 12). Rejects duplicate emails. Registration cannot self-assign roles. 
 3. **Authorization.** Checks roles and permissions. Role-based access control. 
 
@@ -56,7 +56,7 @@ Not provided here.
 ## Layout
 
 - `src/main.ts` — process entry. Reads env. Starts Express. 
-- `src/jwt.ts` — JWT HS256 sign and verify. 
+- `src/jwt.ts` — JWT HS256 sign and verify with `jsonwebtoken`. 
 - `src/password.ts` — bcryptjs hashing. Legacy PBKDF2 verify. 
 - `src/authorization.ts` — roles and permissions. 
 - `src/users.ts` — user store. In-memory or JSON file. Atomic save. 
@@ -109,9 +109,9 @@ Errors. `400`. `401`. `403`. `404`. `405`. `409`. JSON shape. `404` `not_found`.
 
 ## Signing details
 
-- Algorithm `HS256`. Token header `{ "alg": "HS256", "typ": "JWT" }`. 
+- Algorithm `HS256`. `jsonwebtoken` with `algorithms: ["HS256"]`. Token header `{ "alg": "HS256", "typ": "JWT" }`. 
 - Claims: `sub`, `email`, `name`, `roles`, `iat`, `exp`, optional `iss`, `aud`. 
-- Signature is `base64url(HMAC-SHA256(header + "." + payload, secret))`. Constant-time compare on verify. 
+- Signature is HS256 over header + payload. Verified by `jsonwebtoken` with an algorithm allowlist. 
 - `alg=none` and other algorithms are rejected. Malformed, wrong-issuer, wrong-audience tokens are rejected. 
 - Expiry. `exp` required. `exp=0` rejected. Missing `exp` rejected. Expired rejected `token_expired`. `exp` pointer. `nbf` checked. 
 - Passwords use bcryptjs. Cost 12. SHA-256 pre-hash avoids the 72-byte bcrypt limit. Unknown emails still run a bcrypt check to keep timing flat. Legacy PBKDF2 hashes verify and upgrade on login. 
@@ -140,7 +140,7 @@ cd apps/auth-server
 npm test
 ```
 
-Node test runner. Covers signing, expiry, tamper, algorithm confusion, password hashing, authorization, refresh rotation and reuse, user store persistence, OAuth linking, full HTTP flows. 
+Node test runner. Covers signing, expiry, tamper, algorithm confusion, password hashing, authorization, refresh rotation and reuse, user store persistence, OAuth linking, and full HTTP flows. Focused HTTP edge tests also cover invalid registration bodies, malformed bearer credentials, verify-by-header, logout-all revocation, CORS preflight, and request-size limits.
 
 ## Cross-language use
 

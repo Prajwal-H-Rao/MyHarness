@@ -1,13 +1,11 @@
-// JWT signing and verification. HS256 (HMAC-SHA256). node:crypto only.
+// JWT signing and verification. HS256 only. Uses jsonwebtoken.
 
-import { createHmac, timingSafeEqual } from "node:crypto";
+import jwt from "jsonwebtoken";
 import { AuthError, invalidToken } from "./errors.js";
 import type { JwtClaims } from "./types.js";
 
 /** The only supported algorithm. */
 export const HS256 = "HS256";
-
-const HEADER = { alg: HS256, typ: "JWT" } as const;
 
 /** Options for `signJwt`. */
 export interface SignOptions {
@@ -17,7 +15,7 @@ export interface SignOptions {
   audience?: string | string[];
   /** Seconds the token is not valid before. Adds `nbf`. */
   notBeforeSeconds?: number;
-  /** Current time in seconds. Defaults to the system clock. */
+  /** Current time in seconds. Must be non-zero. Defaults to the system clock. */
   nowSeconds?: number;
 }
 
@@ -29,7 +27,7 @@ export interface VerifyOptions {
   audience?: string;
   /** Clock skew allowance in seconds. */
   clockToleranceSeconds?: number;
-  /** Current time in seconds. Defaults to the system clock. */
+  /** Current time in seconds. Must be non-zero. Defaults to the system clock. */
   nowSeconds?: number;
 }
 
@@ -48,8 +46,13 @@ export function base64urlDecode(input: string): Buffer {
   return Buffer.from(padded.replace(/-/g, "+").replace(/_/g, "/"), "base64");
 }
 
-function hmacSha256(data: string, secret: string): string {
-  return base64urlEncode(createHmac("sha256", secret).update(data, "utf8").digest());
+// jsonwebtoken treats 0 as unset (`x || now`). Reject 0 instead of silently
+// using the real clock.
+function checkNow(nowSeconds?: number): void {
+  // Reject 0 (treated as unset) and non-finite values (NaN, Infinity).
+  if (nowSeconds !== undefined && (!Number.isFinite(nowSeconds) || nowSeconds === 0)) {
+    throw new Error("nowSeconds must be a finite non-zero number");
+  }
 }
 
 function requireSecret(secret: string): string {
@@ -62,9 +65,13 @@ function requireSecret(secret: string): string {
 /** Sign claims. Returns a compact JWT. */
 export function signJwt(claims: JwtClaims, secret: string, options: SignOptions = {}): string {
   requireSecret(secret);
+  checkNow(options.nowSeconds);
   const now = options.nowSeconds ?? Math.floor(Date.now() / 1000);
 
-  const payload: JwtClaims = { ...claims, iat: claims.iat ?? now };
+  const payload: JwtClaims = { ...claims };
+  if (payload.iat === undefined) {
+    payload.iat = now;
+  }
   if (options.expiresInSeconds !== undefined) {
     payload.exp = now + options.expiresInSeconds;
   }
@@ -78,90 +85,45 @@ export function signJwt(claims: JwtClaims, secret: string, options: SignOptions 
     payload.aud = options.audience;
   }
 
-  const header = base64urlEncode(JSON.stringify(HEADER));
-  const body = base64urlEncode(JSON.stringify(payload));
-  const signingInput = `${header}.${body}`;
-  return `${signingInput}.${hmacSha256(signingInput, secret)}`;
-}
-
-function audienceContains(audience: JwtClaims["aud"], want: string): boolean {
-  if (typeof audience === "string") {
-    return audience === want;
-  }
-  if (Array.isArray(audience)) {
-    return audience.includes(want);
-  }
-  return false;
+  return jwt.sign(payload, secret, { algorithm: "HS256" });
 }
 
 /** Verify a compact JWT. Returns claims. Throws AuthError on any failure. */
 export function verifyJwt(token: string, secret: string, options: VerifyOptions = {}): JwtClaims {
   requireSecret(secret);
+  checkNow(options.nowSeconds);
   if (typeof token !== "string" || token.length === 0) {
     throw invalidToken("Token must be a non-empty string");
   }
 
-  const parts = token.split(".");
-  if (parts.length !== 3) {
-    throw invalidToken("Token must have three parts");
-  }
-  const [headerPart, bodyPart, signaturePart] = parts;
-
-  let header: unknown;
+  let decoded: string | jwt.JwtPayload;
   try {
-    header = JSON.parse(base64urlDecode(headerPart).toString("utf8"));
-  } catch {
-    throw invalidToken("Malformed token header");
-  }
-  if (typeof header !== "object" || header === null || (header as { alg?: unknown }).alg !== HS256) {
-    throw invalidToken("Unsupported token algorithm");
-  }
-
-  const signingInput = `${headerPart}.${bodyPart}`;
-  const expected = Buffer.from(hmacSha256(signingInput, secret), "utf8");
-  const provided = Buffer.from(signaturePart, "utf8");
-  if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
-    throw invalidToken("Bad token signature");
-  }
-
-  let claims: JwtClaims;
-  try {
-    const parsed: unknown = JSON.parse(base64urlDecode(bodyPart).toString("utf8"));
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-      throw new Error("payload is not an object");
+    decoded = jwt.verify(token, secret, {
+      // Reject alg=none and every algorithm except HS256.
+      algorithms: [HS256],
+      issuer: options.issuer,
+      audience: options.audience,
+      clockTolerance: options.clockToleranceSeconds,
+      clockTimestamp: options.nowSeconds,
+    });
+  } catch (error) {
+    if (error instanceof jwt.TokenExpiredError) {
+      throw new AuthError("token_expired", "Token has expired", 401);
     }
-    claims = parsed as JwtClaims;
-  } catch {
+    throw invalidToken("Invalid token");
+  }
+
+  if (typeof decoded !== "object" || decoded === null) {
     throw invalidToken("Malformed token payload");
   }
+  const claims = decoded as JwtClaims;
 
   if (typeof claims.sub !== "string" || claims.sub.length === 0) {
     throw invalidToken("Token is missing subject");
   }
-
-  const now = options.nowSeconds ?? Math.floor(Date.now() / 1000);
-  const tolerance = options.clockToleranceSeconds ?? 0;
-
-  if (claims.nbf !== undefined) {
-    if (typeof claims.nbf !== "number" || now + tolerance < claims.nbf) {
-      throw invalidToken("Token is not valid yet");
-    }
-  }
-
   // exp is required. Missing or malformed expiry is rejected.
   if (typeof claims.exp !== "number" || !Number.isFinite(claims.exp)) {
     throw invalidToken("Token expiry is missing or malformed");
   }
-  if (now - tolerance >= claims.exp) {
-    throw new AuthError("token_expired", "Token has expired", 401);
-  }
-
-  if (options.issuer !== undefined && claims.iss !== options.issuer) {
-    throw invalidToken("Token issuer mismatch");
-  }
-  if (options.audience !== undefined && !audienceContains(claims.aud, options.audience)) {
-    throw invalidToken("Token audience mismatch");
-  }
-
   return claims;
 }
